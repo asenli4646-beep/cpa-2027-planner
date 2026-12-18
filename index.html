@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>2027 CPA 四科智能动态备考系统 Pro</title>
+<meta name="description" content="2027 CPA 四科智能动态备考系统：会计+审计并行排期、动态月历、番茄钟与 GitHub Gist 云同步">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CPA备考Pro">
+<meta name="theme-color" id="themeColorMeta" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111827">
+<style>
+/* ==========================================================================
+   1. DESIGN TOKENS (Light & Dark Theme, Zero External Dependencies)
+   ========================================================================== */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-2: #475569;
+  --text-3: #94a3b8;
+  --primary: #4f46e5;
+  --primary-soft: #eef2ff;
+  --acc: #4f46e5;
+  --aud: #0ea5e9;
+  --tax: #f59e0b;
+  --law: #10b981;
+  --danger: #ef4444;
+  --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --border: #1f2937;
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --text-3: #64748b;
+  --primary: #6366f1;
+  --primary-soft: rgba(99, 102, 241, 0.16);
+  --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+body { display: flex; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea {
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+/* ==========================================================================
+   2. SHELL LAYOUT (Desktop Sidebar + Mobile Topbar & Bottom Tabbar)
+   ========================================================================== */
+.sidebar {
+  width: 248px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 16px;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 40;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 6px 20px; }
+.brand-logo {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff; font-weight: 800; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  flex-shrink: 0;
+}
+.brand-title { font-weight: 700; font-size: 15px; }
+.brand-sub { font-size: 12px; color: var(--text-3); }
+
+.nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.nav-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-radius: 12px;
+  font-size: 14px; font-weight: 500; color: var(--text-2);
+  transition: all 0.15s; text-align: left;
+}
+.nav-btn:hover { background: var(--surface-2); color: var(--text); }
+.nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+
+.sidebar-footer { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.sync-pill {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; border-radius: 10px; background: var(--surface-2);
+  font-size: 12px; color: var(--text-2); border: 1px solid var(--border);
+}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #94a3b8; }
+.sync-dot.ok { background: #10b981; }
+.sync-dot.ing { background: #f59e0b; }
+.sync-dot.err { background: #ef4444; }
+.mini-stats { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; }
+.mini-row { display: flex; justify-content: space-between; color: var(--text-2); }
+.mini-row strong { color: var(--text); }
+.theme-btn {
+  padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-2); background: var(--surface);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.theme-btn:hover { background: var(--surface-2); }
+
+.main {
+  margin-left: 248px;
+  flex: 1;
+  padding: 28px 32px 64px;
+  max-width: 1180px;
+  width: 100%;
+}
+.mobile-topbar { display: none; }
+.mobile-tabbar { display: none; }
+
+/* ==========================================================================
+   3. VIEWS & SHARED CARDS
+   ========================================================================== */
+.view { display: none; flex-direction: column; gap: 20px; }
+.view.active { display: flex; }
+
+.hero {
+  background: linear-gradient(135deg, #111827 0%, #1e1b4b 55%, #312e81 100%);
+  color: #fff;
+  border-radius: 20px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.18);
+}
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 255, 255, 0.12); padding: 4px 12px; border-radius: 99px;
+  font-size: 12px; color: #e2e8f0; margin-bottom: 10px;
+}
+.hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.hero-sub { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+.btn-delay {
+  background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  transition: background 0.15s;
+}
+.btn-delay:hover { background: rgba(255, 255, 255, 0.24); }
+
+.hero-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+.hero-kpi {
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px; padding: 14px 16px;
+}
+.hero-kpi-label { font-size: 12px; color: #cbd5e1; }
+.hero-kpi-val { font-size: 25px; font-weight: 800; margin: 4px 0 2px; }
+.hero-kpi-val.cyan { color: #38bdf8; }
+.hero-kpi-val.green { color: #34d399; }
+.hero-kpi-val.amber { color: #fbbf24; }
+.hero-kpi-sub { font-size: 11px; color: #94a3b8; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+.card-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.card-title-bar { width: 4px; height: 16px; border-radius: 4px; background: var(--primary); }
+.card-sub { font-size: 12px; color: var(--text-3); }
+
+/* Today's Mission */
+.mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
+.mission-item {
+  border: 1px solid var(--border); background: var(--surface-2);
+  border-radius: 14px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.mission-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; color: #fff; display: inline-block; }
+.tag.acc { background: var(--acc); }
+.tag.aud { background: var(--aud); }
+.tag.tax { background: var(--tax); }
+.tag.law { background: var(--law); }
+.mission-name { font-size: 14px; font-weight: 700; }
+.mission-meta { font-size: 12px; color: var(--text-2); }
+.mission-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn-sm {
+  padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+}
+.btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+.btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.btn-sm.primary:hover { opacity: 0.92; color: #fff; }
+.btn-sm.success { background: #10b981; color: #fff; border-color: #10b981; }
+.btn-sm.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+.btn-primary {
+  background: var(--primary); color: #fff; padding: 10px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+}
+.btn-primary:hover { opacity: 0.92; }
+.btn-outline {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+/* Rings */
+.rings-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.ring-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow);
+}
+.ring-svg { width: 64px; height: 64px; transform: rotate(-90deg); flex-shrink: 0; }
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
+.ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.35s; }
+.ring-info { flex: 1; min-width: 0; }
+.ring-subj { font-weight: 700; font-size: 15px; }
+.ring-pct { font-size: 20px; font-weight: 800; }
+.ring-detail { font-size: 11px; color: var(--text-3); }
+
+/* Gantt */
+.gantt-wrap { display: flex; flex-direction: column; gap: 12px; }
+.gantt-row { display: grid; grid-template-columns: 140px 1fr 110px; align-items: center; gap: 12px; font-size: 13px; }
+.gantt-track { height: 22px; background: var(--surface-2); border-radius: 99px; position: relative; overflow: hidden; border: 1px solid var(--border); }
+.gantt-bar { position: absolute; top: 2px; bottom: 2px; border-radius: 99px; min-width: 10px; transition: all 0.3s; }
+.gantt-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: #ef4444; z-index: 3; }
+
+/* Two Columns */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ratio-bar { height: 12px; border-radius: 99px; background: #10b981; overflow: hidden; margin: 10px 0 14px; }
+.ratio-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+.ratio-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ratio-box { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.ratio-box-label { font-size: 12px; color: var(--text-2); }
+.ratio-box-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+.chart-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px; padding-top: 10px; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.chart-bar-wrap { width: 100%; max-width: 28px; height: 76px; background: var(--surface-2); border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden; }
+.chart-bar-fill { width: 100%; background: var(--primary); border-radius: 8px; transition: height 0.3s; }
+.chart-day { font-size: 11px; color: var(--text-3); }
+
+/* Courses */
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.chip {
+  padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.course-list { display: flex; flex-direction: column; gap: 10px; }
+.ch-row {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.ch-row.done { opacity: 0.68; background: var(--surface-2); }
+.ch-main { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ch-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; }
+.ch-check { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+.ch-title { font-size: 14px; font-weight: 700; }
+.ch-sub { font-size: 12px; color: var(--text-3); }
+.ch-dates { font-size: 12px; font-weight: 600; color: var(--primary); background: var(--primary-soft); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+.ch-ctrl { display: flex; align-items: center; gap: 6px; }
+.step-btn {
+  width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface-2); font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-btn:hover { border-color: var(--primary); color: var(--primary); }
+.ch-count { font-size: 12px; font-weight: 700; min-width: 48px; text-align: center; }
+.ch-note-input { width: 100%; font-size: 12px; padding: 6px 10px; }
+
+/* Calendar & Pomodoro */
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-dow { text-align: center; font-size: 12px; font-weight: 600; color: var(--text-3); padding: 4px 0; }
+.cal-cell {
+  border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; min-height: 60px;
+  display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+  background: var(--surface-2); transition: border-color 0.15s;
+}
+.cal-cell:hover { border-color: var(--primary); }
+.cal-cell.today { border: 2px solid var(--primary); }
+.cal-cell.leave { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.35); }
+.cal-cell.boost { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
+.cal-cell.cny { background: rgba(245, 158, 11, 0.12); }
+.cal-num { font-size: 12px; font-weight: 700; }
+.cal-hrs { font-size: 11px; color: var(--text-2); }
+
+.pomo-box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 0; }
+.pomo-time { font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.pomo-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+/* Settings */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.field label { font-weight: 600; color: var(--text-2); display: flex; justify-content: space-between; }
+.inline-box {
+  margin-top: 12px; padding: 12px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+
+/* Toast & Modal */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+  padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s; transform: translateY(10px); z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+  display: none; align-items: center; justify-content: center; z-index: 80; padding: 16px;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 22px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main {
+    margin-left: 0;
+    padding-top: calc(66px + env(safe-area-inset-top, 0px));
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(14px + env(safe-area-inset-left, 0px));
+  }
+  .hero-grid, .rings-grid, .two-col { grid-template-columns: 1fr 1fr; }
+  .gantt-row { grid-template-columns: 96px 1fr 86px; font-size: 12px; }
+  .mobile-topbar {
+    display: flex; position: fixed; top: 0; left: 0; right: 0;
+    height: calc(54px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px));
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    align-items: center; justify-content: space-between; z-index: 50;
+  }
+  .mobile-tabbar {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    background: var(--surface); border-top: 1px solid var(--border); z-index: 50;
+  }
+  .m-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--text-3); gap: 2px; }
+  .m-tab.active { color: var(--primary); font-weight: 700; }
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    left: 14px; right: 14px; text-align: center;
+  }
+}
+@media (max-width: 560px) {
+  .hero-grid, .rings-grid, .two-col { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="errBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:#ef4444;color:#fff;padding:calc(10px + env(safe-area-inset-top, 0px)) 16px 10px;z-index:999;font-size:13px;"></div>
+
+<!-- Mobile Topbar -->
+<div class="mobile-topbar">
+  <div style="font-weight:800;font-size:15px;">CPA 智能备考 Pro</div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button class="btn-sm" id="mSyncBtn" onclick="switchView('settings')">⚪ 未同步</button>
+    <button class="btn-sm" onclick="toggleTheme()">🌗</button>
+  </div>
+</div>
+
+<!-- Desktop Sidebar -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-logo">CPA</div>
+    <div>
+      <div class="brand-title">CPA 智能备考 Pro</div>
+      <div class="brand-sub">2027 四科动态引擎</div>
+    </div>
+  </div>
+  <nav class="nav-list">
+    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">📊 备考驾驶舱</button>
+    <button class="nav-btn" data-view="courses" onclick="switchView('courses')">📚 课程与章节排期</button>
+    <button class="nav-btn" data-view="calendar" onclick="switchView('calendar')">📅 动态日历 & 番茄钟</button>
+    <button class="nav-btn" data-view="settings" onclick="switchView('settings')">⚙️ 策略沙盘 & 云同步</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="sync-pill" onclick="switchView('settings')">
+      <span><span class="sync-dot" id="syncDot"></span><span id="syncText">未连接云端</span></span>
+      <span style="color:var(--primary);font-weight:600;">配置</span>
+    </button>
+    <div class="mini-stats">
+      <div class="mini-row"><span>当前基准日</span><strong id="sideBaseDate">--</strong></div>
+      <div class="mini-row"><span>预计全科结课</span><strong id="sideEndDate" style="color:var(--primary)">--</strong></div>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 切换深色模式</button>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<main class="main">
+
+  <!-- VIEW 1: DASHBOARD -->
+  <section id="view-dashboard" class="view active">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge" id="heroBadge">🟢 排期健康 · 留有充足冲刺期</div>
+          <div class="hero-title">2027 CPA 四科通关作战室</div>
+          <div class="hero-sub" id="heroSub">总听课进度 0.0% · 会计 + 审计双线并行推进中</div>
+        </div>
+        <button class="btn-delay" onclick="delayOneDay()">⏭ 今日未学 · 顺延1天</button>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-kpi">
+          <div class="hero-kpi-label">距 2027 CPA 考试</div>
+          <div class="hero-kpi-val" id="kpiExamDays">-- 天</div>
+          <div class="hero-kpi-sub">目标日 2027-08-21</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-label">距 6.1 全职冲刺</div>
+          <div class="hero-kpi-val cyan" id="kpiFtDays">-- 天</div>
+          <div class="hero-kpi-sub" id="kpiFtSub">在职筑基期</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-label">动态预计结课日</div>
+          <div class="hero-kpi-val green" id="kpiFinishDate">--</div>
+          <div class="hero-kpi-sub" id="kpiRemHours">剩余 -- h 听课</div>
+        </div>
+        <div class="hero-kpi">
+          <div class="hero-kpi-label">考前冲刺富裕</div>
+          <div class="hero-kpi-val amber" id="kpiBufferDays">-- 天</div>
+          <div class="hero-kpi-sub">结课至考试日</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-title-bar"></span>今日聚焦任务 (Today's Mission)</div>
+        <div class="card-sub" id="missionDateLabel">--</div>
+      </div>
+      <div class="mission-grid" id="missionGrid"></div>
+    </div>
+
+    <div class="rings-grid" id="ringsGrid"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>四阶段动态甘特时间轴</div>
+          <div class="card-sub">实时映射春节缓冲、6.1全职切换与各阶段起止区间</div>
+        </div>
+        <div class="card-sub">🔴 红线 = 2027-06-01 全职切换</div>
+      </div>
+      <div class="gantt-wrap" id="ganttWrap"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="card-title-bar"></span>听课 vs 刷题复盘配比</div>
+          <div class="card-sub" id="ratioLabel">--</div>
+        </div>
+        <div class="ratio-bar"><div class="ratio-fill" id="ratioFill" style="width:35%"></div></div>
+        <div class="ratio-boxes">
+          <div class="ratio-box">
+            <div class="ratio-box-label">剩余听课耗时（倍速后）</div>
+            <div class="ratio-box-val" style="color:var(--primary)" id="ratioListenH">-- h</div>
+          </div>
+          <div class="ratio-box">
+            <div class="ratio-box-label">预留刷题 / 复盘 / 背诵</div>
+            <div class="ratio-box-val" style="color:#10b981" id="ratioPracticeH">-- h</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="card-title-bar"></span>近 7 日学习打卡记录</div>
+          <div class="card-sub" id="weekLogTotal">合计 0.0h</div>
+        </div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: COURSES -->
+  <section id="view-courses" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>四科动态课程与章节排期</div>
+          <div class="card-sub">支持逐节 +/- 打卡、标星薄弱章与写笔记，勾选后全盘日期实时重排</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="optExtAcc" onchange="toggleExtAcc()"> 开启会计5章可选扩展包 (+17.1h)
+        </label>
+      </div>
+      <div class="filter-bar" id="subjFilters">
+        <button class="chip active" data-f="all" onclick="setFilter('all')">全部科目</button>
+        <button class="chip" data-f="acc" onclick="setFilter('acc')">会计</button>
+        <button class="chip" data-f="aud" onclick="setFilter('aud')">审计</button>
+        <button class="chip" data-f="law" onclick="setFilter('law')">经济法</button>
+        <button class="chip" data-f="tax" onclick="setFilter('tax')">税法</button>
+        <button class="chip" data-f="todo" onclick="setFilter('todo')">仅看未完成</button>
+        <button class="chip" data-f="star" onclick="setFilter('star')">⭐ 薄弱标星</button>
+      </div>
+    </div>
+    <div class="course-list" id="courseList"></div>
+  </section>
+
+  <!-- VIEW 3: CALENDAR & POMODORO -->
+  <section id="view-calendar" class="view">
+    <div class="two-col">
+      <div class="card">
+        <div class="cal-head">
+          <div class="card-title"><span class="card-title-bar"></span>动态学习月历（点击日期调休/加练）</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-sm" onclick="changeMonth(-1)">◀</button>
+            <strong id="calMonthLabel" style="font-size:14px;min-width:84px;text-align:center;">--</strong>
+            <button class="btn-sm" onclick="changeMonth(1)">▶</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text-3);display:flex;gap:12px;flex-wrap:wrap;">
+          <span>🔴 红底 = 请假(0h)</span>
+          <span>🟢 绿底 = 加练</span>
+          <span>🟡 黄底 = 春节缓冲</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="card-title-bar"></span>专注番茄钟</div>
+          <div class="card-sub">结束后自动计入近 7 日学习记录</div>
+        </div>
+        <div class="pomo-box">
+          <div style="display:flex;gap:8px;">
+            <button class="chip active" id="pMode25" onclick="setPomoMode(25)">25分钟</button>
+            <button class="chip" id="pMode50" onclick="setPomoMode(50)">50分钟</button>
+            <button class="chip" id="pModeUp" onclick="setPomoMode(0)">正计时</button>
+          </div>
+          <div class="pomo-time" id="pomoDisplay">25:00</div>
+          <div class="pomo-btns">
+            <button class="btn-primary" id="pomoStartBtn" onclick="togglePomo()">▶ 开始专注</button>
+            <button class="btn-outline" onclick="resetPomo()">↺ 重置</button>
+            <button class="btn-outline" onclick="finishPomoLog()">✔ 结束并记录时长</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: SETTINGS & CLOUD SYNC -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>GitHub Gist 自动云同步（手机 ↔ 电脑实时互通）</div>
+          <div class="card-sub">打卡/请假后 2 秒自动上传云端，另一台设备打开或切回前台自动合并最新进度</div>
+        </div>
+        <span id="syncBadgeSettings" style="font-size:12px;font-weight:700;">⚪ 未连接</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>GitHub Token (仅需勾选 gist 权限，仅存本地)</label>
+          <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Gist ID（首次连接留空自动创建私密 Gist）</label>
+          <input type="text" id="ghGistId" placeholder="留空自动创建，或填入已有 ID" autocomplete="off">
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn-primary" onclick="connectGist()">🔗 保存并连接云端</button>
+        <button class="btn-outline" onclick="manualPushGist()">⬆ 立即上传</button>
+        <button class="btn-outline" onclick="manualPullGist()">⬇ 立即拉取</button>
+        <button class="btn-outline" onclick="copyPairCode()">📱 复制手机端配对码</button>
+      </div>
+      <div class="inline-box">
+        <input type="text" id="pairCodeInput" style="flex:1;min-width:200px;" placeholder="📱 手机端快捷配对：粘贴电脑端复制的配对码..." autocomplete="off">
+        <button class="btn-primary" style="padding:8px 14px;" onclick="importPairCode()">一键配对并同步</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>What-If 策略沙盘（实时动态重算排期）</div>
+          <div class="card-sub">调整倍速、听课占比或每日时长，全盘结课日即时联动变化</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>会计基础倍速 <span id="vAccSpeed">1.3x</span></label>
+          <input type="range" id="sAccSpeed" min="1.0" max="2.0" step="0.1" oninput="updateParam('accSpeed', this.value)">
+        </div>
+        <div class="field">
+          <label>其余班次倍速 <span id="vOtherSpeed">1.5x</span></label>
+          <input type="range" id="sOtherSpeed" min="1.0" max="2.0" step="0.1" oninput="updateParam('otherSpeed', this.value)">
+        </div>
+        <div class="field">
+          <label>听课时间占比（其余为刷题） <span id="vListenRatio">55%</span></label>
+          <input type="range" id="sListenRatio" min="35" max="80" step="5" oninput="updateParam('listenRatio', this.value)">
+        </div>
+        <div class="field">
+          <label>会计/审计并行配额（会计占） <span id="vAccShare">50%</span></label>
+          <input type="range" id="sAccShare" min="30" max="70" step="5" oninput="updateParam('accShare', this.value)">
+        </div>
+        <div class="field">
+          <label>在职工作日整块时长 (h)</label>
+          <input type="number" id="sWdHours" step="0.5" min="0.5" max="6" onchange="updateParam('wdHours', this.value)">
+        </div>
+        <div class="field">
+          <label>在职周末每日时长 (h)</label>
+          <input type="number" id="sWeHours" step="0.5" min="1" max="12" onchange="updateParam('weHours', this.value)">
+        </div>
+        <div class="field">
+          <label>6.1全职后每日时长 (h，周学6天)</label>
+          <input type="number" id="sFtHours" step="0.5" min="4" max="14" onchange="updateParam('ftHours', this.value)">
+        </div>
+        <div class="field">
+          <label>春节缓冲周（2027.02.01–02.07）</label>
+          <select id="sCnyBuffer" onchange="updateParam('cnyBuffer', this.value === '1')">
+            <option value="1">开启（春节周不排新课）</option>
+            <option value="0">关闭（正常排课）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><span class="card-title-bar"></span>本地备份与导出</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-outline" onclick="exportCSV()">📊 导出动态排期表 (CSV)</button>
+        <button class="btn-outline" onclick="exportJSON()">💾 导出备份 (JSON)</button>
+        <button class="btn-outline" style="color:var(--danger)" onclick="openResetModal()">🗑 重置所有数据</button>
+      </div>
+      <div class="inline-box">
+        <textarea id="jsonImportInput" rows="2" style="flex:1;min-width:220px;" placeholder="粘贴 JSON 备份内容以恢复数据..."></textarea>
+        <button class="btn-primary" style="padding:8px 14px;" onclick="importJSON()">恢复备份</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mobile Bottom Tabbar -->
+<nav class="mobile-tabbar">
+  <button class="m-tab active" data-view="dashboard" onclick="switchView('dashboard')"><span>📊</span>驾驶舱</button>
+  <button class="m-tab" data-view="courses" onclick="switchView('courses')"><span>📚</span>课程</button>
+  <button class="m-tab" data-view="calendar" onclick="switchView('calendar')"><span>📅</span>日历</button>
+  <button class="m-tab" data-view="settings" onclick="switchView('settings')"><span>⚙️</span>同步/沙盘</button>
+</nav>
+
+<!-- Calendar Day Modal -->
+<div class="modal-mask" id="dayModal">
+  <div class="modal">
+    <div style="font-size:16px;font-weight:700;" id="dayModalTitle">设置单日时长</div>
+    <div style="font-size:12px;color:var(--text-3);" id="dayModalSub">默认时长：--</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm" onclick="setDayOverride(0)">🔴 请假 (0h)</button>
+      <button class="btn-sm" onclick="setDayOverride('boost')">🟢 加练 (+2h)</button>
+      <button class="btn-sm" onclick="setDayOverride(null)">↺ 恢复默认</button>
+    </div>
+    <div class="field">
+      <label>或自定义当日学习小时数</label>
+      <input type="number" id="dayCustomH" step="0.5" min="0" max="16" placeholder="例如 3.5">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-outline" onclick="closeDayModal()">取消</button>
+      <button class="btn-primary" onclick="saveDayCustom()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset Confirmation Modal (No browser confirm()) -->
+<div class="modal-mask" id="resetModal">
+  <div class="modal">
+    <div style="font-size:16px;font-weight:700;">确认重置所有数据？</div>
+    <div style="font-size:13px;color:var(--text-2);">此操作将清空本地所有打卡进度、笔记、单日调休和自定义参数，恢复至初始排期。</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-outline" onclick="closeResetModal()">取消</button>
+      <button class="btn-sm danger" style="padding:9px 16px;" onclick="confirmResetAll()">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  window.onerror = function(msg, src, line) {
+    var b = document.getElementById('errBanner');
+    if (b) { b.style.display = 'block'; b.textContent = '运行提示: ' + msg + ' (Line ' + line + ')'; }
+  };
+
+  // Safe localStorage wrapper with in-memory fallback
+  var memStore = {};
+  function sGet(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+  }
+  function sSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
+  }
+
+  // iOS Safari & modern clipboard copy helper
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function() {
+        return true;
+      }).catch(function() {
+        return fallbackCopyText(text);
+      });
+    }
+    return Promise.resolve(fallbackCopyText(text));
+  }
+
+  function fallbackCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.fontSize = '16px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (typeof ta.setSelectionRange === 'function') {
+        ta.setSelectionRange(0, text.length);
+      }
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  // Exact Course Catalog
+  var CATALOG = [
+    // Stage 1: Accounting 8 Hard Chapters
+    {id:'acc_b_6',  stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第6章 长期股权投资与合营安排', lessons:16, hours:11.52},
+    {id:'acc_b_10', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第10章 股份支付', lessons:11, hours:9.47},
+    {id:'acc_b_13', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第13章 金融工具与保险合同', lessons:25, hours:19.04},
+    {id:'acc_b_14', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第14章 租赁', lessons:14, hours:10.28},
+    {id:'acc_b_17', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第17章 收入、费用和利润', lessons:17, hours:13.22},
+    {id:'acc_b_19', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第19章 所得税', lessons:14, hours:11.28},
+    {id:'acc_b_26', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第26章 企业合并', lessons:9,  hours:6.62},
+    {id:'acc_b_27', stage:1, subj:'acc', cls:'基础精讲', teacher:'马勇', name:'第27章 合并财务报表', lessons:22, hours:15.69},
+    // Optional Accounting 5 Extended Chapters
+    {id:'acc_e_15', stage:1, subj:'acc', cls:'基础选听包', teacher:'马勇', name:'第15章 持有待售', lessons:5, hours:4.05, ext:true},
+    {id:'acc_e_20', stage:1, subj:'acc', cls:'基础选听包', teacher:'马勇', name:'第20章 非货币性资产交换', lessons:4, hours:2.26, ext:true},
+    {id:'acc_e_21', stage:1, subj:'acc', cls:'基础选听包', teacher:'马勇', name:'第21章 债务重组', lessons:7, hours:4.24, ext:true},
+    {id:'acc_e_24', stage:1, subj:'acc', cls:'基础选听包', teacher:'马勇', name:'第24章 会计政策/估计变更与差错更正', lessons:5, hours:3.56, ext:true},
+    {id:'acc_e_25', stage:1, subj:'acc', cls:'基础选听包', teacher:'马勇', name:'第25章 资产负债表日后事项', lessons:3, hours:2.98, ext:true},
+
+    // Stage 1: Auditing Base + Topic Live
+    {id:'aud_b_0',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'备考指南 + 第1章 审计概述', lessons:10, hours:7.71},
+    {id:'aud_b_4',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第4章 审计证据', lessons:10, hours:6.39},
+    {id:'aud_b_5',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第5章 审计抽样方法', lessons:9,  hours:6.08},
+    {id:'aud_b_6',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第6章 审计计划', lessons:8,  hours:4.95},
+    {id:'aud_b_7',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第7章 风险评估', lessons:8,  hours:6.29},
+    {id:'aud_b_8',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第8章 风险应对', lessons:6,  hours:5.32},
+    {id:'aud_b_9',  stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第9-11章 循环审计', lessons:12, hours:7.42},
+    {id:'aud_b_12', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第12-13章 生产存货与货币资金', lessons:11, hours:7.27},
+    {id:'aud_b_14', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第21章 底稿 + 第14章 舞弊', lessons:12, hours:7.91},
+    {id:'aud_b_15', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第15-16章 沟通与利用他人', lessons:7,  hours:5.39},
+    {id:'aud_b_17', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第17章 集团 + 第19章 完成审计', lessons:8,  hours:7.22},
+    {id:'aud_b_18', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第18章 其他特殊项目', lessons:10, hours:7.81},
+    {id:'aud_b_20', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第20章 审计报告', lessons:7,  hours:5.93},
+    {id:'aud_b_22', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第22章 内控 + 第24章 质量管理', lessons:10, hours:7.95},
+    {id:'aud_b_23', stage:1, subj:'aud', cls:'基础精讲', teacher:'张恒超', name:'第23章 可持续 + 第2-3章 职业道德独立性', lessons:16, hours:10.39},
+    {id:'aud_t_1',  stage:1, subj:'aud', cls:'专题直播', teacher:'张恒超', name:'专题直播班（专题1–6）', lessons:6, hours:13.62},
+    {id:'aud_t_2',  stage:1, subj:'aud', cls:'专题直播', teacher:'张恒超', name:'专题直播班（专题7–12）', lessons:6, hours:13.63},
+
+    // Stage 2: Economic Law Base
+    {id:'law_b_1',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'备考指南 + 第1-2章', lessons:13, hours:10.87},
+    {id:'law_b_3',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第3章 物权', lessons:17, hours:11.99},
+    {id:'law_b_4',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第4章 合同', lessons:22, hours:16.24},
+    {id:'law_b_5',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第5-6章 合伙与公司', lessons:24, hours:16.80},
+    {id:'law_b_8',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第8章 破产', lessons:13, hours:10.48},
+    {id:'law_b_9',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第9章 票据', lessons:10, hours:7.37},
+    {id:'law_b_10', stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第10-12章 国有/反垄断/涉外', lessons:16, hours:10.41},
+    {id:'law_b_7',  stage:2, subj:'law', cls:'基础精讲', teacher:'苏苏', name:'第7章 证券', lessons:19, hours:15.00},
+
+    // Stage 3: 4 Subjects Intensive
+    {id:'tax_q_1',  stage:3, subj:'tax', cls:'考点强化', teacher:'刘琪', name:'税法强化：增值税', lessons:17, hours:13.22},
+    {id:'tax_q_2',  stage:3, subj:'tax', cls:'考点强化', teacher:'刘琪', name:'税法强化：消费税 + 企税', lessons:14, hours:10.26},
+    {id:'tax_q_3',  stage:3, subj:'tax', cls:'考点强化', teacher:'刘琪', name:'税法强化：个税 + 土增 + 其他', lessons:11, hours:7.56},
+    {id:'acc_q_1',  stage:3, subj:'acc', cls:'考点强化', teacher:'马勇', name:'会计强化：第1–8章', lessons:10, hours:7.61},
+    {id:'acc_q_2',  stage:3, subj:'acc', cls:'考点强化', teacher:'马勇', name:'会计强化：第9–21章', lessons:19, hours:15.13},
+    {id:'acc_q_3',  stage:3, subj:'acc', cls:'考点强化', teacher:'马勇', name:'会计强化：第22–30章', lessons:15, hours:10.63},
+    {id:'aud_q_1',  stage:3, subj:'aud', cls:'考点强化', teacher:'张恒超', name:'审计强化：第1–8章', lessons:18, hours:14.25},
+    {id:'aud_q_2',  stage:3, subj:'aud', cls:'考点强化', teacher:'张恒超', name:'审计强化：第9–24章', lessons:22, hours:14.72},
+    {id:'law_q_1',  stage:3, subj:'law', cls:'考点强化', teacher:'苏苏', name:'经济法强化：破产 + 票据', lessons:13, hours:9.37},
+    {id:'law_q_2',  stage:3, subj:'law', cls:'考点强化', teacher:'苏苏', name:'经济法强化：物权合同 + 公司证券', lessons:23, hours:17.19},
+
+    // Stage 4: Final Sprint
+    {id:'tax_s_1',  stage:4, subj:'tax', cls:'临考点拨', teacher:'刘琪', name:'税法小税种串讲', lessons:9, hours:5.46},
+    {id:'aud_s_1',  stage:4, subj:'aud', cls:'临考点拨', teacher:'张恒超', name:'审计临考点拨', lessons:3, hours:2.72},
+    {id:'law_s_1',  stage:4, subj:'law', cls:'临考点拨', teacher:'苏苏', name:'经济法临考点拨', lessons:16, hours:10.60}
+  ];
+
+  var SUBJ_META = {
+    acc: { name: '会计', color: '#4f46e5' },
+    aud: { name: '审计', color: '#0ea5e9' },
+    tax: { name: '税法', color: '#f59e0b' },
+    law: { name: '经济法', color: '#10b981' }
+  };
+
+  var DEFAULT_STATE = {
+    version: 3,
+    updatedAt: 0,
+    theme: 'light',
+    baseDate: '2026-12-18',
+    examDate: '2027-08-21',
+    ftDate: '2027-06-01',
+    params: {
+      accSpeed: 1.3,
+      otherSpeed: 1.5,
+      listenRatio: 55,
+      accShare: 50,
+      wdHours: 1.5,
+      weHours: 4.0,
+      ftHours: 8.0,
+      cnyBuffer: true,
+      extAcc: false
+    },
+    progress: {},
+    stars: {},
+    notes: {},
+    overrides: {},
+    logs: {},
+    sync: { token: '', gistId: '', lastSync: '', dirty: false }
+  };
+
+  var state = loadState();
+  var currentFilter = 'all';
+  var calYear = 2026, calMonth = 11; // Dec 2026
+  var selectedModalDate = '';
+  var scheduleCache = null;
+  var syncTimer = null;
+  var isPushing = false;
+  var pendingPush = false;
+  var isPulling = false;
+  var lastAutoPullAt = 0;
+
+  // Pomodoro state
+  var pomoModeMin = 25;
+  var pomoSec = 25 * 60;
+  var pomoRunning = false;
+  var pomoTimer = null;
+  var pomoElapsed = 0;
+
+  function cloneDefaults() {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+
+  function mergeStateWithDefaults(parsed, syncOverride) {
+    var base = cloneDefaults();
+    if (!parsed || typeof parsed !== 'object') return base;
+    return Object.assign(base, parsed, {
+      updatedAt: Number(parsed.updatedAt || 0),
+      params: Object.assign({}, base.params, parsed.params || {}),
+      progress: Object.assign({}, parsed.progress || {}),
+      stars: Object.assign({}, parsed.stars || {}),
+      notes: Object.assign({}, parsed.notes || {}),
+      overrides: Object.assign({}, parsed.overrides || {}),
+      logs: Object.assign({}, parsed.logs || {}),
+      sync: Object.assign({}, base.sync, syncOverride || parsed.sync || {})
+    });
+  }
+
+  function loadState() {
+    var raw = sGet('cpa_pro_state_v3');
+    if (raw) {
+      try {
+        return mergeStateWithDefaults(JSON.parse(raw));
+      } catch (e) {}
+    }
+    return cloneDefaults();
+  }
+
+  function saveState(triggerCloud, preserveTimestamp) {
+    if (!preserveTimestamp) {
+      state.updatedAt = Date.now();
+      if (!state.sync) state.sync = { token: '', gistId: '', lastSync: '', dirty: false };
+      state.sync.dirty = true;
+    }
+    sSet('cpa_pro_state_v3', JSON.stringify(state));
+    if (triggerCloud !== false && state.sync && state.sync.token && state.sync.gistId) {
+      clearTimeout(syncTimer);
+      if (!navigator.onLine) {
+        syncTimer = null;
+        setSyncUI('ing', '离线待同步');
+        return;
+      }
+      setSyncUI('ing', '待同步...');
+      syncTimer = setTimeout(function() {
+        syncTimer = null;
+        pushGist(true);
+      }, 2000);
+    }
+  }
+
+  // Date helpers
+  function parseDate(s) {
+    var p = s.split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function fmtDate(d) {
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function fmtShort(s) {
+    if (!s) return '--';
+    return s.slice(5).replace('-', '/');
+  }
+  function addDays(d, n) {
+    var nd = new Date(d.getTime());
+    nd.setDate(nd.getDate() + n);
+    return nd;
+  }
+  function diffDays(s1, s2) {
+    return Math.round((parseDate(s2) - parseDate(s1)) / 86400000);
+  }
+  function isCNY(ds) {
+    return ds >= '2027-02-01' && ds <= '2027-02-07';
+  }
+
+  function getDailyTotalHours(ds) {
+    if (state.overrides && typeof state.overrides[ds] === 'number') {
+      return state.overrides[ds];
+    }
+    if (state.params.cnyBuffer && isCNY(ds)) return 0;
+    var d = parseDate(ds);
+    var dow = d.getDay();
+    if (ds >= state.ftDate) {
+      return dow === 0 ? 0 : Number(state.params.ftHours);
+    }
+    return (dow === 0 || dow === 6) ? Number(state.params.weHours) : Number(state.params.wdHours);
+  }
+
+  function getActiveCatalog() {
+    return CATALOG.filter(function(c) { return !c.ext || state.params.extAcc; });
+  }
+
+  function getCourseEffectiveHours(c) {
+    var spd = (c.subj === 'acc' && c.stage === 1) ? Number(state.params.accSpeed) : Number(state.params.otherSpeed);
+    return c.hours / (spd || 1.5);
+  }
+
+  function getCourseRemHours(c) {
+    var done = Math.min(state.progress[c.id] || 0, c.lessons);
+    return getCourseEffectiveHours(c) * ((c.lessons - done) / c.lessons);
+  }
+
+  // Dynamic Scheduling Engine
+  function computeSchedule() {
+    var items = getActiveCatalog();
+    var listenRatio = Number(state.params.listenRatio) / 100;
+    var accShare = Number(state.params.accShare) / 100;
+
+    var curDate = parseDate(state.baseDate);
+    var itemDates = {};
+    var stageBounds = { 1: {}, 2: {}, 3: {}, 4: {} };
+
+    var s1Acc = [], s1Aud = [], sSeq = { 2: [], 3: [], 4: [] };
+    items.forEach(function(c) {
+      var rem = getCourseRemHours(c);
+      if (rem <= 0.001) {
+        itemDates[c.id] = { start: '已完成', end: '已完成', done: true };
+        return;
+      }
+      var obj = { id: c.id, stage: c.stage, rem: rem };
+      if (c.stage === 1 && c.subj === 'acc') s1Acc.push(obj);
+      else if (c.stage === 1 && c.subj === 'aud') s1Aud.push(obj);
+      else sSeq[c.stage].push(obj);
+    });
+
+    function consumeQueue(q, budget, ds) {
+      var left = budget;
+      while (left > 0.0001 && q.length > 0) {
+        var head = q[0];
+        if (!itemDates[head.id]) itemDates[head.id] = { start: ds, end: ds };
+        if (!stageBounds[head.stage].start) stageBounds[head.stage].start = ds;
+        var take = Math.min(left, head.rem);
+        head.rem -= take;
+        left -= take;
+        itemDates[head.id].end = ds;
+        stageBounds[head.stage].end = ds;
+        if (head.rem <= 0.001) q.shift();
+      }
+      return left;
+    }
+
+    var guard = 0;
+    var lastDate = state.baseDate;
+    while ((s1Acc.length || s1Aud.length || sSeq[2].length || sSeq[3].length || sSeq[4].length) && guard < 600) {
+      var ds = fmtDate(curDate);
+      var cap = getDailyTotalHours(ds) * listenRatio;
+      if (cap > 0) {
+        var left = cap;
+        if (s1Acc.length || s1Aud.length) {
+          if (s1Acc.length && s1Aud.length) {
+            var l1 = consumeQueue(s1Acc, left * accShare, ds);
+            var l2 = consumeQueue(s1Aud, left * (1 - accShare), ds);
+            left = l1 + l2;
+            if (left > 0.001 && s1Acc.length) left = consumeQueue(s1Acc, left, ds);
+            if (left > 0.001 && s1Aud.length) left = consumeQueue(s1Aud, left, ds);
+          } else if (s1Acc.length) {
+            left = consumeQueue(s1Acc, left, ds);
+          } else {
+            left = consumeQueue(s1Aud, left, ds);
+          }
+        }
+        if (left > 0.001 && !s1Acc.length && !s1Aud.length) {
+          left = consumeQueue(sSeq[2], left, ds);
+          left = consumeQueue(sSeq[3], left, ds);
+          left = consumeQueue(sSeq[4], left, ds);
+        }
+        lastDate = ds;
+      }
+      curDate = addDays(curDate, 1);
+      guard++;
+    }
+
+    var availTotal = 0;
+    var dScan = parseDate(state.baseDate);
+    var dExam = parseDate(state.examDate);
+    while (dScan < dExam) {
+      availTotal += getDailyTotalHours(fmtDate(dScan));
+      dScan = addDays(dScan, 1);
+    }
+
+    var totalEff = 0, doneEff = 0;
+    var subjStats = { acc: { t: 0, d: 0 }, aud: { t: 0, d: 0 }, tax: { t: 0, d: 0 }, law: { t: 0, d: 0 } };
+    items.forEach(function(c) {
+      var eff = getCourseEffectiveHours(c);
+      var rem = getCourseRemHours(c);
+      var dn = eff - rem;
+      totalEff += eff; doneEff += dn;
+      subjStats[c.subj].t += eff;
+      subjStats[c.subj].d += dn;
+    });
+
+    scheduleCache = {
+      itemDates: itemDates,
+      stageBounds: stageBounds,
+      finishDate: lastDate,
+      availTotal: availTotal,
+      totalEff: totalEff,
+      doneEff: doneEff,
+      remEff: Math.max(0, totalEff - doneEff),
+      subjStats: subjStats
+    };
+    return scheduleCache;
+  }
+
+  function renderAll() {
+    var sc = computeSchedule();
+    document.documentElement.setAttribute('data-theme', state.theme);
+    var themeMeta = document.getElementById('themeColorMeta');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', state.theme === 'dark' ? '#111827' : '#ffffff');
+    }
+    document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ 切换浅色模式' : '🌙 切换深色模式';
+
+    document.getElementById('sideBaseDate').textContent = state.baseDate;
+    document.getElementById('sideEndDate').textContent = sc.finishDate;
+
+    var pct = sc.totalEff > 0 ? (sc.doneEff / sc.totalEff * 100) : 0;
+    var examDays = Math.max(0, diffDays(state.baseDate, state.examDate));
+    var ftDays = diffDays(state.baseDate, state.ftDate);
+    var bufferDays = diffDays(sc.finishDate, state.examDate);
+
+    document.getElementById('heroSub').textContent = '总听课进度 ' + pct.toFixed(1) + '% · 已完成 ' + sc.doneEff.toFixed(1) + 'h / 总计 ' + sc.totalEff.toFixed(1) + 'h';
+    document.getElementById('kpiExamDays').textContent = examDays + ' 天';
+    document.getElementById('kpiFtDays').textContent = ftDays > 0 ? (ftDays + ' 天') : '已开启';
+    document.getElementById('kpiFtSub').textContent = ftDays > 0 ? '在职筑基期 (至5.31)' : '全职冲刺期 (48h/周)';
+    document.getElementById('kpiFinishDate').textContent = sc.finishDate;
+    document.getElementById('kpiRemHours').textContent = '剩余 ' + sc.remEff.toFixed(1) + ' h 听课';
+    document.getElementById('kpiBufferDays').textContent = bufferDays + ' 天';
+
+    var badge = document.getElementById('heroBadge');
+    if (bufferDays >= 14) badge.textContent = '🟢 排期健康 · 考前留有 ' + bufferDays + ' 天充足冲刺期';
+    else if (bufferDays >= 0) badge.textContent = '🟡 排期偏紧 · 仅剩 ' + bufferDays + ' 天冲刺缓冲，建议适当提速';
+    else badge.textContent = '🔴 排期超期 ' + Math.abs(bufferDays) + ' 天 · 建议去沙盘调高倍速或听课占比';
+
+    renderMissions(sc);
+    renderRings(sc);
+    renderGantt(sc);
+
+    var practiceH = Math.max(0, sc.availTotal - sc.remEff);
+    var listenPct = sc.availTotal > 0 ? Math.min(100, Math.round(sc.remEff / sc.availTotal * 100)) : 50;
+    document.getElementById('ratioLabel').textContent = listenPct + '% 听课 : ' + (100 - listenPct) + '% 刷题复盘';
+    document.getElementById('ratioFill').style.width = listenPct + '%';
+    document.getElementById('ratioListenH').textContent = sc.remEff.toFixed(1) + ' h';
+    document.getElementById('ratioPracticeH').textContent = practiceH.toFixed(1) + ' h';
+
+    render7DayChart();
+    renderCourses(sc);
+    renderCalendar();
+    syncSettingsUI();
+  }
+
+  function renderMissions(sc) {
+    document.getElementById('missionDateLabel').textContent = '基准日 ' + state.baseDate + ' · 今日可用 ' + getDailyTotalHours(state.baseDate) + 'h';
+    var items = getActiveCatalog();
+    var missions = [];
+    var firstAcc = items.find(function(c) { return c.stage === 1 && c.subj === 'acc' && (state.progress[c.id] || 0) < c.lessons; });
+    var firstAud = items.find(function(c) { return c.stage === 1 && c.subj === 'aud' && (state.progress[c.id] || 0) < c.lessons; });
+    if (firstAcc) missions.push(firstAcc);
+    if (firstAud) missions.push(firstAud);
+    if (missions.length === 0) {
+      items.forEach(function(c) {
+        if (missions.length < 2 && (state.progress[c.id] || 0) < c.lessons) missions.push(c);
+      });
+    }
+    var html = '';
+    if (missions.length === 0) {
+      html = '<div style="color:#10b981;font-weight:700;padding:12px;">🎉 恭喜！全部课程已 100% 打卡完成，全力冲刺真题模考！</div>';
+    } else {
+      missions.forEach(function(c) {
+        var done = state.progress[c.id] || 0;
+        var dt = sc.itemDates[c.id] || {};
+        html += '<div class="mission-item">' +
+          '<div class="mission-top"><span class="tag ' + c.subj + '">' + SUBJ_META[c.subj].name + ' · ' + c.cls + '</span><span style="font-size:12px;color:var(--text-3)">预计 ' + fmtShort(dt.start) + ' ~ ' + fmtShort(dt.end) + '</span></div>' +
+          '<div class="mission-name">' + c.name + '</div>' +
+          '<div class="mission-meta">进度：<strong>' + done + ' / ' + c.lessons + ' 节</strong> · 剩余约 ' + getCourseRemHours(c).toFixed(1) + 'h</div>' +
+          '<div class="mission-actions">' +
+            '<button class="btn-sm primary" onclick="stepLesson(\'' + c.id + '\', 1)">+1 节打卡</button>' +
+            '<button class="btn-sm success" onclick="finishChapter(\'' + c.id + '\')">✔ 完成本章</button>' +
+            '<button class="btn-sm" onclick="switchView(\'calendar\')">🍅 番茄钟</button>' +
+          '</div></div>';
+      });
+    }
+    document.getElementById('missionGrid').innerHTML = html;
+  }
+
+  function renderRings(sc) {
+    var html = '';
+    var circ = 2 * Math.PI * 26;
+    ['acc', 'aud', 'law', 'tax'].forEach(function(k) {
+      var st = sc.subjStats[k];
+      var pct = st.t > 0 ? Math.round(st.d / st.t * 100) : 0;
+      var off = circ * (1 - pct / 100);
+      html += '<div class="ring-card">' +
+        '<svg class="ring-svg" viewBox="0 0 64 64">' +
+          '<circle class="ring-bg" cx="32" cy="32" r="26"></circle>' +
+          '<circle class="ring-fg" cx="32" cy="32" r="26" stroke="' + SUBJ_META[k].color + '" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"></circle>' +
+        '</svg>' +
+        '<div class="ring-info">' +
+          '<div class="ring-subj">' + SUBJ_META[k].name + '</div>' +
+          '<div class="ring-pct" style="color:' + SUBJ_META[k].color + '">' + pct + '%</div>' +
+          '<div class="ring-detail">' + st.d.toFixed(1) + ' / ' + st.t.toFixed(1) + 'h</div>' +
+        '</div></div>';
+    });
+    document.getElementById('ringsGrid').innerHTML = html;
+  }
+
+  function renderGantt(sc) {
+    var totalSpan = Math.max(1, diffDays(state.baseDate, state.examDate));
+    var ftPos = Math.max(0, Math.min(100, diffDays(state.baseDate, state.ftDate) / totalSpan * 100));
+    var stages = [
+      { id: 1, label: '阶段1 会计+审计', color: '#4f46e5' },
+      { id: 2, label: '阶段2 经济法基础', color: '#10b981' },
+      { id: 3, label: '阶段3 四科强化班', color: '#f59e0b' },
+      { id: 4, label: '阶段4 临考点拨', color: '#0ea5e9' }
+    ];
+    var html = '';
+    stages.forEach(function(s) {
+      var b = sc.stageBounds[s.id];
+      var left = 0, width = 0, rangeText = '已完成';
+      if (b && b.start && b.end) {
+        left = Math.max(0, diffDays(state.baseDate, b.start) / totalSpan * 100);
+        var right = Math.min(100, (diffDays(state.baseDate, b.end) + 1) / totalSpan * 100);
+        width = Math.max(3, right - left);
+        rangeText = fmtShort(b.start) + '–' + fmtShort(b.end);
+      }
+      html += '<div class="gantt-row">' +
+        '<div style="font-weight:600">' + s.label + '</div>' +
+        '<div class="gantt-track">' +
+          '<div class="gantt-marker" style="left:' + ftPos.toFixed(1) + '%"></div>' +
+          (width > 0 ? '<div class="gantt-bar" style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%;background:' + s.color + '"></div>' : '') +
+        '</div>' +
+        '<div style="text-align:right;color:var(--text-2);font-weight:600">' + rangeText + '</div>' +
+      '</div>';
+    });
+    document.getElementById('ganttWrap').innerHTML = html;
+  }
+
+  function render7DayChart() {
+    var today = new Date();
+    var html = '', sum = 0;
+    for (var i = 6; i >= 0; i--) {
+      var d = addDays(today, -i);
+      var ds = fmtDate(d);
+      var h = Number(state.logs[ds] || 0);
+      sum += h;
+      var pct = Math.min(100, h / 8 * 100);
+      html += '<div class="chart-col">' +
+        '<div class="chart-bar-wrap" title="' + ds + ': ' + h.toFixed(1) + 'h"><div class="chart-bar-fill" style="height:' + pct.toFixed(0) + '%"></div></div>' +
+        '<div class="chart-day">' + ds.slice(8) + '日</div>' +
+      '</div>';
+    }
+    document.getElementById('chartBars').innerHTML = html;
+    document.getElementById('weekLogTotal').textContent = '合计 ' + sum.toFixed(1) + 'h';
+  }
+
+  function renderCourses(sc) {
+    document.getElementById('optExtAcc').checked = !!state.params.extAcc;
+    var items = getActiveCatalog().filter(function(c) {
+      var done = (state.progress[c.id] || 0) >= c.lessons;
+      if (currentFilter === 'todo') return !done;
+      if (currentFilter === 'star') return !!state.stars[c.id];
+      if (currentFilter !== 'all') return c.subj === currentFilter;
+      return true;
+    });
+    var html = '';
+    items.forEach(function(c) {
+      var doneN = Math.min(state.progress[c.id] || 0, c.lessons);
+      var isDone = doneN >= c.lessons;
+      var dt = sc.itemDates[c.id] || {};
+      var dateStr = isDone ? '✅ 已完成' : (fmtShort(dt.start) + ' ~ ' + fmtShort(dt.end));
+      var star = state.stars[c.id] ? '⭐' : '☆';
+      var note = (state.notes[c.id] || '').replace(/"/g, '&quot;');
+      html += '<div class="ch-row ' + (isDone ? 'done' : '') + '">' +
+        '<div class="ch-main">' +
+          '<div class="ch-left">' +
+            '<input type="checkbox" class="ch-check" ' + (isDone ? 'checked' : '') + ' onchange="toggleChapter(\'' + c.id + '\', this.checked)">' +
+            '<div>' +
+              '<div class="ch-title"><span class="tag ' + c.subj + '" style="margin-right:6px;">' + SUBJ_META[c.subj].name + '</span>' + c.name + '</div>' +
+              '<div class="ch-sub">阶段' + c.stage + ' · ' + c.cls + ' · ' + c.teacher + ' · 原速 ' + c.hours.toFixed(1) + 'h（倍速 ' + getCourseEffectiveHours(c).toFixed(1) + 'h）</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ch-dates">' + dateStr + '</div>' +
+          '<div class="ch-ctrl">' +
+            '<button class="step-btn" onclick="stepLesson(\'' + c.id + '\', -1)">−</button>' +
+            '<span class="ch-count">' + doneN + '/' + c.lessons + '</span>' +
+            '<button class="step-btn" onclick="stepLesson(\'' + c.id + '\', 1)">+</button>' +
+            '<button class="step-btn" onclick="toggleStar(\'' + c.id + '\')" title="标星薄弱">' + star + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<input class="ch-note-input" placeholder="添加本章错题/笔记..." value="' + note + '" onchange="saveNote(\'' + c.id + '\', this.value)">' +
+      '</div>';
+    });
+    document.getElementById('courseList').innerHTML = html || '<div class="card" style="text-align:center;color:var(--text-3);">当前筛选下暂无章节</div>';
+  }
+
+  function renderCalendar() {
+    document.getElementById('calMonthLabel').textContent = calYear + '年' + (calMonth + 1) + '月';
+    var dows = ['日', '一', '二', '三', '四', '五', '六'];
+    var html = dows.map(function(d) { return '<div class="cal-dow">' + d + '</div>'; }).join('');
+    var first = new Date(calYear, calMonth, 1);
+    var startDow = first.getDay();
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    for (var i = 0; i < startDow; i++) html += '<div></div>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var ds = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var hrs = getDailyTotalHours(ds);
+      var ov = state.overrides[ds];
+      var cls = 'cal-cell';
+      if (ds === state.baseDate) cls += ' today';
+      if (typeof ov === 'number' && ov === 0) cls += ' leave';
+      else if (typeof ov === 'number' && ov > 0) cls += ' boost';
+      else if (state.params.cnyBuffer && isCNY(ds)) cls += ' cny';
+      html += '<div class="' + cls + '" onclick="openDayModal(\'' + ds + '\')">' +
+        '<div class="cal-num">' + day + '</div>' +
+        '<div class="cal-hrs">' + hrs + 'h</div>' +
+      '</div>';
+    }
+    document.getElementById('calGrid').innerHTML = html;
+  }
+
+  function syncSettingsUI() {
+    document.getElementById('sAccSpeed').value = state.params.accSpeed;
+    document.getElementById('vAccSpeed').textContent = state.params.accSpeed + 'x';
+    document.getElementById('sOtherSpeed').value = state.params.otherSpeed;
+    document.getElementById('vOtherSpeed').textContent = state.params.otherSpeed + 'x';
+    document.getElementById('sListenRatio').value = state.params.listenRatio;
+    document.getElementById('vListenRatio').textContent = state.params.listenRatio + '%';
+    document.getElementById('sAccShare').value = state.params.accShare;
+    document.getElementById('vAccShare').textContent = state.params.accShare + '%';
+    document.getElementById('sWdHours').value = state.params.wdHours;
+    document.getElementById('sWeHours').value = state.params.weHours;
+    document.getElementById('sFtHours').value = state.params.ftHours;
+    document.getElementById('sCnyBuffer').value = state.params.cnyBuffer ? '1' : '0';
+    document.getElementById('ghToken').value = state.sync.token || '';
+    document.getElementById('ghGistId').value = state.sync.gistId || '';
+  }
+
+  // Global Actions
+  window.switchView = function(v) {
+    document.querySelectorAll('.view').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('view-' + v).classList.add('active');
+    document.querySelectorAll('.nav-btn, .m-tab').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === v);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.toggleTheme = function() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState(false, true);
+    renderAll();
+  };
+
+  window.delayOneDay = function() {
+    var next = fmtDate(addDays(parseDate(state.baseDate), 1));
+    state.baseDate = next;
+    saveState();
+    renderAll();
+    showToast('已将基准日顺延至 ' + next + '，全盘排期已更新');
+  };
+
+  window.stepLesson = function(id, delta) {
+    var c = CATALOG.find(function(x) { return x.id === id; });
+    if (!c) return;
+    var cur = state.progress[id] || 0;
+    var nv = Math.max(0, Math.min(c.lessons, cur + delta));
+    state.progress[id] = nv;
+    if (delta > 0) {
+      var todayStr = fmtDate(new Date());
+      var addH = getCourseEffectiveHours(c) / c.lessons;
+      state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+    }
+    saveState();
+    renderAll();
+  };
+
+  window.finishChapter = function(id) {
+    var c = CATALOG.find(function(x) { return x.id === id; });
+    if (!c) return;
+    state.progress[id] = c.lessons;
+    saveState();
+    renderAll();
+    showToast('已完成：' + c.name);
+  };
+
+  window.toggleChapter = function(id, checked) {
+    var c = CATALOG.find(function(x) { return x.id === id; });
+    if (!c) return;
+    state.progress[id] = checked ? c.lessons : 0;
+    saveState();
+    renderAll();
+  };
+
+  window.toggleStar = function(id) {
+    state.stars[id] = !state.stars[id];
+    saveState();
+    renderAll();
+  };
+
+  window.saveNote = function(id, val) {
+    state.notes[id] = val;
+    saveState();
+  };
+
+  window.setFilter = function(f) {
+    currentFilter = f;
+    document.querySelectorAll('#subjFilters .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-f') === f);
+    });
+    renderCourses(scheduleCache || computeSchedule());
+  };
+
+  window.toggleExtAcc = function() {
+    state.params.extAcc = document.getElementById('optExtAcc').checked;
+    saveState();
+    renderAll();
+  };
+
+  window.updateParam = function(k, v) {
+    state.params[k] = (typeof v === 'boolean') ? v : Number(v);
+    saveState();
+    renderAll();
+  };
+
+  // Calendar modal
+  window.changeMonth = function(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  };
+
+  window.openDayModal = function(ds) {
+    selectedModalDate = ds;
+    document.getElementById('dayModalTitle').textContent = '设置 ' + ds + ' 学习时长';
+    document.getElementById('dayModalSub').textContent = '当前排期时长：' + getDailyTotalHours(ds) + 'h';
+    document.getElementById('dayCustomH').value = '';
+    document.getElementById('dayModal').classList.add('show');
+  };
+
+  window.closeDayModal = function() {
+    document.getElementById('dayModal').classList.remove('show');
+  };
+
+  window.setDayOverride = function(val) {
+    if (val === null) delete state.overrides[selectedModalDate];
+    else if (val === 'boost') state.overrides[selectedModalDate] = getDailyTotalHours(selectedModalDate) + 2;
+    else state.overrides[selectedModalDate] = Number(val);
+    saveState();
+    closeDayModal();
+    renderAll();
+    showToast('已更新 ' + selectedModalDate + ' 时长并重排计划');
+  };
+
+  window.saveDayCustom = function() {
+    var v = document.getElementById('dayCustomH').value;
+    if (v !== '') setDayOverride(Number(v));
+    else closeDayModal();
+  };
+
+  // Pomodoro
+  function renderPomo() {
+    var m = Math.floor(pomoSec / 60);
+    var s = pomoSec % 60;
+    document.getElementById('pomoDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+  window.setPomoMode = function(min) {
+    clearInterval(pomoTimer); pomoRunning = false; pomoElapsed = 0;
+    pomoModeMin = min;
+    pomoSec = min > 0 ? min * 60 : 0;
+    document.getElementById('pomoStartBtn').textContent = '▶ 开始专注';
+    ['pMode25', 'pMode50', 'pModeUp'].forEach(function(id) { document.getElementById(id).classList.remove('active'); });
+    document.getElementById(min === 25 ? 'pMode25' : (min === 50 ? 'pMode50' : 'pModeUp')).classList.add('active');
+    renderPomo();
+  };
+  window.togglePomo = function() {
+    if (pomoRunning) {
+      clearInterval(pomoTimer); pomoRunning = false;
+      document.getElementById('pomoStartBtn').textContent = '▶ 继续专注';
+    } else {
+      pomoRunning = true;
+      document.getElementById('pomoStartBtn').textContent = '⏸ 暂停';
+      pomoTimer = setInterval(function() {
+        pomoElapsed++;
+        if (pomoModeMin > 0) {
+          pomoSec--;
+          if (pomoSec <= 0) { finishPomoLog(); }
+        } else {
+          pomoSec++;
+        }
+        renderPomo();
+      }, 1000);
+    }
+  };
+  window.resetPomo = function() { setPomoMode(pomoModeMin); };
+  window.finishPomoLog = function() {
+    clearInterval(pomoTimer); pomoRunning = false;
+    var addH = Math.max(0.1, Number((pomoElapsed / 3600).toFixed(2)));
+    if (pomoElapsed >= 60) {
+      var ds = fmtDate(new Date());
+      state.logs[ds] = Number(((state.logs[ds] || 0) + addH).toFixed(2));
+      saveState();
+      renderAll();
+      showToast('已记录专注时长 +' + addH + 'h');
+    } else {
+      showToast('专注不足 1 分钟，未计入');
+    }
+    setPomoMode(pomoModeMin);
+  };
+
+  // GitHub Gist Sync
+  function setSyncUI(status, text) {
+    var dot = document.getElementById('syncDot');
+    var st = document.getElementById('syncText');
+    var mBtn = document.getElementById('mSyncBtn');
+    var badge = document.getElementById('syncBadgeSettings');
+    dot.className = 'sync-dot ' + (status || '');
+    st.textContent = text;
+    var icon = status === 'ok' ? '🟢 ' : (status === 'ing' ? '🟡 ' : (status === 'err' ? '🔴 ' : '⚪ '));
+    mBtn.textContent = icon + text;
+    badge.textContent = icon + text;
+  }
+
+  function formatHM() {
+    var now = new Date();
+    return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+
+  function explainGitHubError(status) {
+    if (status === 401) return 'Token 无效或已过期 (401)';
+    if (status === 403) return '权限不足(需勾选 gist)或触发限流 (403)';
+    if (status === 404) return 'Gist ID 不存在或无权访问 (404)';
+    if (status === 422) return '提交的数据格式异常 (422)';
+    return 'HTTP ' + status;
+  }
+
+  function buildPayload() {
+    var copy = JSON.parse(JSON.stringify(state));
+    delete copy.sync;
+    return JSON.stringify(copy, null, 2);
+  }
+
+  function pushGist(silent, useKeepalive) {
+    if (!state.sync || !state.sync.token || !state.sync.gistId) {
+      if (!silent) showToast('请先填写 Token 并连接云端');
+      return;
+    }
+    if (!navigator.onLine) {
+      state.sync.dirty = true;
+      saveState(false, true);
+      setSyncUI('ing', '离线待同步');
+      if (!silent) showToast('当前处于离线状态，联网后将自动同步');
+      return;
+    }
+    if (isPushing) {
+      pendingPush = true;
+      return;
+    }
+
+    isPushing = true;
+    pendingPush = false;
+    if (!state.updatedAt) {
+      state.updatedAt = Date.now();
+    }
+    var pushedAt = state.updatedAt;
+    setSyncUI('ing', '同步中...');
+
+    fetch('https://api.github.com/gists/' + encodeURIComponent(state.sync.gistId), {
+      method: 'PATCH',
+      keepalive: !!useKeepalive,
+      headers: {
+        'Authorization': 'Bearer ' + state.sync.token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ files: { 'cpa_2027_plan.json': { content: buildPayload() } } })
+    }).then(function(r) {
+      if (!r.ok) throw new Error(explainGitHubError(r.status));
+      var hm = formatHM();
+      state.sync.lastSync = hm;
+      if (state.updatedAt === pushedAt) {
+        state.sync.dirty = false;
+      }
+      saveState(false, true);
+      setSyncUI('ok', '已同步 ' + hm);
+      if (!silent) showToast('已成功上传至 GitHub Gist');
+    }).catch(function(err) {
+      setSyncUI('err', '同步失败');
+      if (!silent) showToast('上传失败：' + err.message);
+    }).finally(function() {
+      isPushing = false;
+      if (pendingPush) {
+        pendingPush = false;
+        pushGist(true);
+      }
+    });
+  }
+
+  function fetchGistFileContent(fileObj) {
+    if (fileObj && fileObj.truncated && fileObj.raw_url) {
+      return fetch(fileObj.raw_url, { cache: 'no-store' }).then(function(r) {
+        if (!r.ok) throw new Error(explainGitHubError(r.status));
+        return r.text();
+      });
+    }
+    return Promise.resolve(fileObj && fileObj.content ? fileObj.content : '');
+  }
+
+  function pullGist(silent) {
+    if (!state.sync || !state.sync.token || !state.sync.gistId) {
+      if (!silent) showToast('请先填写 Token 并连接云端');
+      return;
+    }
+    if (!navigator.onLine) {
+      setSyncUI('ing', state.sync.dirty ? '离线待同步' : '离线模式');
+      if (!silent) showToast('当前处于离线状态，无法拉取远端数据');
+      return;
+    }
+    if (isPulling) return;
+
+    isPulling = true;
+    setSyncUI('ing', '拉取中...');
+
+    fetch('https://api.github.com/gists/' + encodeURIComponent(state.sync.gistId), {
+      cache: 'no-store',
+      headers: {
+        'Authorization': 'Bearer ' + state.sync.token,
+        'Accept': 'application/vnd.github+json'
+      }
+    }).then(function(r) {
+      if (!r.ok) throw new Error(explainGitHubError(r.status));
+      return r.json();
+    }).then(function(data) {
+      var file = data.files && data.files['cpa_2027_plan.json'];
+      if (!file) {
+        var hmEmpty = formatHM();
+        setSyncUI('ok', '已同步 ' + hmEmpty);
+        if (!silent) showToast('云端暂无 cpa_2027_plan.json，可直接点击上传');
+        return null;
+      }
+      return fetchGistFileContent(file).then(function(content) {
+        if (!content) {
+          var hmNoContent = formatHM();
+          setSyncUI('ok', '已同步 ' + hmNoContent);
+          return;
+        }
+        var remote = JSON.parse(content);
+        var remoteTs = Number(remote.updatedAt || 0);
+        var localTs = Number(state.updatedAt || 0);
+        var hm = formatHM();
+
+        if (remoteTs > localTs || (!silent && remoteTs > 0 && !state.sync.dirty)) {
+          var keepSync = Object.assign({}, state.sync, { lastSync: hm, dirty: false });
+          state = mergeStateWithDefaults(remote, keepSync);
+          if (!state.updatedAt) state.updatedAt = remoteTs;
+          saveState(false, true);
+          renderAll();
+          setSyncUI('ok', '已同步 ' + hm);
+          if (!silent) showToast('已从云端同步最新进度');
+        } else if (localTs > remoteTs && state.sync.dirty) {
+          pushGist(silent);
+        } else {
+          state.sync.lastSync = hm;
+          state.sync.dirty = false;
+          saveState(false, true);
+          setSyncUI('ok', '已同步 ' + hm);
+          if (!silent) showToast('当前已是最新进度');
+        }
+      });
+    }).catch(function(err) {
+      setSyncUI('err', '拉取失败');
+      if (!silent) showToast('拉取失败：' + err.message);
+    }).finally(function() {
+      isPulling = false;
+    });
+  }
+
+  window.connectGist = function() {
+    var tk = document.getElementById('ghToken').value.trim();
+    var gid = document.getElementById('ghGistId').value.trim();
+    if (!tk) { showToast('请先填写 GitHub Token'); return; }
+    state.sync.token = tk;
+    if (gid) {
+      state.sync.gistId = gid;
+      saveState(false, true);
+      pullGist(false);
+    } else {
+      if (!navigator.onLine) {
+        showToast('当前离线，请联网后再创建私密 Gist');
+        return;
+      }
+      if (!state.updatedAt) {
+        state.updatedAt = Date.now();
+      }
+      setSyncUI('ing', '创建私密Gist...');
+      fetch('https://api.github.com/gists', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + tk,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          description: '2027 CPA Dynamic Planner Cloud Sync',
+          public: false,
+          files: { 'cpa_2027_plan.json': { content: buildPayload() } }
+        })
+      }).then(function(r) {
+        if (!r.ok) throw new Error(explainGitHubError(r.status));
+        return r.json();
+      }).then(function(d) {
+        var hm = formatHM();
+        state.sync.gistId = d.id;
+        state.sync.dirty = false;
+        state.sync.lastSync = hm;
+        document.getElementById('ghGistId').value = d.id;
+        saveState(false, true);
+        setSyncUI('ok', '已同步 ' + hm);
+        showToast('已自动创建私密 Gist 并完成首次同步！');
+      }).catch(function(err) {
+        setSyncUI('err', '连接失败');
+        showToast('创建失败，请检查 Token 是否勾选 gist 权限：' + err.message);
+      });
+    }
+  };
+  window.manualPushGist = function() { pushGist(false); };
+  window.manualPullGist = function() { pullGist(false); };
+  window.copyPairCode = function() {
+    if (!state.sync.token || !state.sync.gistId) { showToast('请先连接云端'); return; }
+    var code = btoa(JSON.stringify({ t: state.sync.token, g: state.sync.gistId }));
+    copyText(code).then(function(ok) {
+      if (ok) {
+        showToast('配对码已复制，发到手机粘贴即可');
+      } else {
+        var inp = document.getElementById('pairCodeInput');
+        inp.value = code;
+        inp.focus();
+        inp.select();
+        showToast('请长按输入框手动复制配对码');
+      }
+    });
+  };
+  window.importPairCode = function() {
+    var raw = document.getElementById('pairCodeInput').value;
+    var code = raw.replace(/\s+/g, '');
+    if (!code) { showToast('请先粘贴配对码'); return; }
+    try {
+      var obj = JSON.parse(atob(code));
+      if (!obj || typeof obj.t !== 'string' || !obj.t.trim() || typeof obj.g !== 'string' || !obj.g.trim()) {
+        throw new Error('invalid');
+      }
+      state.sync.token = obj.t.trim();
+      state.sync.gistId = obj.g.trim();
+      state.sync.dirty = false;
+      document.getElementById('pairCodeInput').value = '';
+      saveState(false, true);
+      syncSettingsUI();
+      pullGist(false);
+    } catch (e) { showToast('配对码格式无效'); }
+  };
+
+  // Exports & Reset
+  window.exportCSV = function() {
+    var sc = computeSchedule();
+    var lines = ['\uFEFF阶段,科目,班次,老师,章节名称,总节数,已完成节数,原速小时,倍速小时,预计开始,预计结束'];
+    getActiveCatalog().forEach(function(c) {
+      var dt = sc.itemDates[c.id] || {};
+      lines.push([c.stage, SUBJ_META[c.subj].name, c.cls, c.teacher, '"' + c.name + '"', c.lessons, state.progress[c.id] || 0, c.hours, getCourseEffectiveHours(c).toFixed(2), dt.start || '', dt.end || ''].join(','));
+    });
+    downloadFile('2027_CPA_动态排期表.csv', lines.join('\n'), 'text/csv;charset=utf-8');
+  };
+  window.exportJSON = function() {
+    downloadFile('cpa_2027_backup.json', buildPayload(), 'application/json');
+  };
+  window.importJSON = function() {
+    var txt = document.getElementById('jsonImportInput').value.trim();
+    if (!txt) { showToast('请先粘贴 JSON 备份内容'); return; }
+    try {
+      var parsed = JSON.parse(txt);
+      var keepSync = state.sync;
+      state = mergeStateWithDefaults(parsed, keepSync);
+      document.getElementById('jsonImportInput').value = '';
+      saveState();
+      renderAll();
+      showToast('备份已恢复');
+    } catch (e) { showToast('JSON 格式错误'); }
+  };
+  window.openResetModal = function() {
+    document.getElementById('resetModal').classList.add('show');
+  };
+  window.closeResetModal = function() {
+    document.getElementById('resetModal').classList.remove('show');
+  };
+  window.confirmResetAll = function() {
+    state = cloneDefaults();
+    saveState(false, true);
+    closeResetModal();
+    renderAll();
+    showToast('已重置为初始状态');
+  };
+
+  function downloadFile(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function() { t.classList.remove('show'); }, 2600);
+  }
+
+  // Lifecycle Cloud Sync Hooks
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible' && state.sync && state.sync.token && state.sync.gistId) {
+      var now = Date.now();
+      if (!syncTimer && now - lastAutoPullAt > 3000) {
+        lastAutoPullAt = now;
+        pullGist(true);
+      }
+    }
+  });
+
+  window.addEventListener('online', function() {
+    if (state.sync && state.sync.token && state.sync.gistId) {
+      pullGist(true);
+    }
+  });
+
+  window.addEventListener('offline', function() {
+    if (state.sync && state.sync.token && state.sync.gistId) {
+      setSyncUI('ing', state.sync.dirty ? '离线待同步' : '离线模式');
+    }
+  });
+
+  window.addEventListener('pagehide', function() {
+    if (syncTimer && state.sync && state.sync.token && state.sync.gistId) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+      pushGist(true, true);
+    }
+  });
+
+  // Register PWA Service Worker
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
+    });
+  }
+
+  // Init immediately
+  renderAll();
+  if (state.sync && state.sync.token && state.sync.gistId) {
+    lastAutoPullAt = Date.now();
+    pullGist(true);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "2027 CPA 四科智能动态备考系统 Pro",
+  "short_name": "CPA备考Pro",
+  "description": "2027 CPA 四科智能动态备考系统：会计+审计并行排期、动态月历、番茄钟与 GitHub Gist 自动云同步",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#4f46e5",
+  "background_color": "#f4f6fb",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

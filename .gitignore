@@ -1,0 +1,17 @@
+# Local secrets & personal tokens (never commit)
+.env
+.env.*
+*token*
+*secret*
+
+# Local exported backups & sync snapshots
+cpa_2027_plan.json
+cpa_2027_backup*.json
+*.bak
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
