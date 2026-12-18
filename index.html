@@ -195,13 +195,50 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 .card-sub { font-size: 12px; color: var(--text-3); }
 
 /* Today's Mission */
+.mission-done-banner {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #047857;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+[data-theme="dark"] .mission-done-banner {
+  color: #34d399;
+}
+.mission-done-title { font-size: 15px; font-weight: 800; }
+.mission-done-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
 .mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
 .mission-item {
   border: 1px solid var(--border); background: var(--surface-2);
   border-radius: 14px; padding: 14px 16px;
   display: flex; flex-direction: column; gap: 10px;
+  transition: border-color 0.2s, background 0.2s;
 }
-.mission-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mission-item.completed {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.06);
+}
+.mission-item.rest-day {
+  border-style: dashed;
+}
+.mission-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mission-day-badge {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+}
+.mission-day-badge.done {
+  background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); color: #059669;
+}
+[data-theme="dark"] .mission-day-badge.done { color: #34d399; }
+.mission-day-badge.ahead {
+  background: var(--primary-soft); border-color: rgba(79, 70, 229, 0.28); color: var(--primary);
+}
 .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; color: #fff; display: inline-block; }
 .tag.acc { background: var(--acc); }
 .tag.aud { background: var(--aud); }
@@ -209,6 +246,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 .tag.law { background: var(--law); }
 .mission-name { font-size: 14px; font-weight: 700; }
 .mission-meta { font-size: 12px; color: var(--text-2); }
+.mission-progress-bar {
+  height: 6px; border-radius: 99px; background: var(--border); overflow: hidden;
+}
+.mission-progress-fill {
+  height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.25s;
+}
+.mission-progress-fill.done { background: #10b981; }
 .mission-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .btn-sm {
@@ -219,6 +263,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
 .btn-sm.primary:hover { opacity: 0.92; color: #fff; }
 .btn-sm.success { background: #10b981; color: #fff; border-color: #10b981; }
+.btn-sm.success:hover { opacity: 0.92; color: #fff; }
+.btn-sm.ghost { background: transparent; color: var(--text-2); }
 .btn-sm.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
 
 .btn-primary {
@@ -468,6 +514,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
         <div class="card-title"><span class="card-title-bar"></span>今日聚焦任务 (Today's Mission)</div>
         <div class="card-sub" id="missionDateLabel">--</div>
       </div>
+      <div id="missionBanner"></div>
       <div class="mission-grid" id="missionGrid"></div>
     </div>
 
@@ -866,6 +913,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     notes: {},
     overrides: {},
     logs: {},
+    dailyMission: { anchorDate: '', slots: {} },
     sync: { token: '', gistId: '', lastSync: '', dirty: false }
   };
 
@@ -902,6 +950,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
       notes: Object.assign({}, parsed.notes || {}),
       overrides: Object.assign({}, parsed.overrides || {}),
       logs: Object.assign({}, parsed.logs || {}),
+      dailyMission: (parsed.dailyMission && typeof parsed.dailyMission === 'object')
+        ? {
+            anchorDate: parsed.dailyMission.anchorDate || '',
+            slots: Object.assign({}, parsed.dailyMission.slots || {})
+          }
+        : { anchorDate: '', slots: {} },
       sync: Object.assign({}, base.sync, syncOverride || parsed.sync || {})
     });
   }
@@ -1141,38 +1195,287 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     syncSettingsUI();
   }
 
-  function renderMissions(sc) {
-    document.getElementById('missionDateLabel').textContent = '基准日 ' + state.baseDate + ' · 今日可用 ' + getDailyTotalHours(state.baseDate) + 'h';
+  function getStage1State() {
     var items = getActiveCatalog();
-    var missions = [];
-    var firstAcc = items.find(function(c) { return c.stage === 1 && c.subj === 'acc' && (state.progress[c.id] || 0) < c.lessons; });
-    var firstAud = items.find(function(c) { return c.stage === 1 && c.subj === 'aud' && (state.progress[c.id] || 0) < c.lessons; });
-    if (firstAcc) missions.push(firstAcc);
-    if (firstAud) missions.push(firstAud);
-    if (missions.length === 0) {
-      items.forEach(function(c) {
-        if (missions.length < 2 && (state.progress[c.id] || 0) < c.lessons) missions.push(c);
-      });
+    return {
+      accRem: items.some(function(c) { return c.stage === 1 && c.subj === 'acc' && (state.progress[c.id] || 0) < c.lessons; }),
+      audRem: items.some(function(c) { return c.stage === 1 && c.subj === 'aud' && (state.progress[c.id] || 0) < c.lessons; })
+    };
+  }
+
+  function findNextCourseForSlot(slotKey) {
+    var items = getActiveCatalog();
+    if (slotKey === 'acc' || slotKey === 'aud') {
+      return items.find(function(c) {
+        return c.stage === 1 && c.subj === slotKey && (state.progress[c.id] || 0) < c.lessons;
+      }) || null;
     }
-    var html = '';
-    if (missions.length === 0) {
-      html = '<div style="color:#10b981;font-weight:700;padding:12px;">🎉 恭喜！全部课程已 100% 打卡完成，全力冲刺真题模考！</div>';
+    return items.find(function(c) {
+      return (state.progress[c.id] || 0) < c.lessons;
+    }) || null;
+  }
+
+  function computeSlotQuota(slotKey, course, missionDate) {
+    var dayTotal = getDailyTotalHours(missionDate);
+    if (dayTotal <= 0 || !course) return 0;
+    var listenBudget = dayTotal * (Number(state.params.listenRatio) / 100);
+    var share = 1;
+    if (slotKey === 'acc' || slotKey === 'aud') {
+      var s1 = getStage1State();
+      if (s1.accRem && s1.audRem) {
+        share = slotKey === 'acc' ? (Number(state.params.accShare) / 100) : (1 - Number(state.params.accShare) / 100);
+      }
+    }
+    var subjBudget = listenBudget * share;
+    var perLessonH = getCourseEffectiveHours(course) / course.lessons;
+    var rawLessons = perLessonH > 0 ? Math.max(1, Math.round(subjBudget / perLessonH)) : 1;
+    var curDone = Math.min(state.progress[course.id] || 0, course.lessons);
+    var remLessons = Math.max(0, course.lessons - curDone);
+    return remLessons > 0 ? Math.min(rawLessons, remLessons) : 0;
+  }
+
+  function buildSlot(slotKey, missionDate) {
+    var course = findNextCourseForSlot(slotKey);
+    if (!course) {
+      return {
+        slotKey: slotKey,
+        missionDate: missionDate,
+        courseId: null,
+        startDone: 0,
+        targetAdd: 0,
+        restDay: false,
+        stageCleared: true
+      };
+    }
+    var dayTotal = getDailyTotalHours(missionDate);
+    var startDone = Math.min(state.progress[course.id] || 0, course.lessons);
+    if (dayTotal <= 0) {
+      return {
+        slotKey: slotKey,
+        missionDate: missionDate,
+        courseId: course.id,
+        startDone: startDone,
+        targetAdd: 0,
+        restDay: true,
+        stageCleared: false
+      };
+    }
+    return {
+      slotKey: slotKey,
+      missionDate: missionDate,
+      courseId: course.id,
+      startDone: startDone,
+      targetAdd: computeSlotQuota(slotKey, course, missionDate),
+      restDay: false,
+      stageCleared: false
+    };
+  }
+
+  function getSlotStatus(slot) {
+    if (!slot || slot.stageCleared || slot.restDay || !slot.courseId) {
+      return { done: true, completedCount: 0, targetAdd: 0, extraCount: 0, curDone: 0 };
+    }
+    var curDone = state.progress[slot.courseId] || 0;
+    var delta = Math.max(0, curDone - (slot.startDone || 0));
+    var targetAdd = Math.max(1, Number(slot.targetAdd || 1));
+    var completedCount = Math.min(delta, targetAdd);
+    var extraCount = Math.max(0, delta - targetAdd);
+    return {
+      done: delta >= targetAdd,
+      completedCount: completedCount,
+      targetAdd: targetAdd,
+      extraCount: extraCount,
+      curDone: curDone
+    };
+  }
+
+  function ensureDailyMission() {
+    var changed = false;
+    var realToday = fmtDate(new Date());
+    if (realToday > state.baseDate) {
+      state.baseDate = realToday;
+      changed = true;
+    }
+    if (!state.dailyMission || typeof state.dailyMission !== 'object') {
+      state.dailyMission = { anchorDate: '', slots: {} };
+      changed = true;
+    }
+    if (!state.dailyMission.slots || typeof state.dailyMission.slots !== 'object') {
+      state.dailyMission.slots = {};
+      changed = true;
+    }
+
+    var dm = state.dailyMission;
+    var s1 = getStage1State();
+    var hasExistingS1Today = dm.anchorDate === state.baseDate && !!(dm.slots.acc || dm.slots.aud);
+    var activeKeys = (s1.accRem || s1.audRem || hasExistingS1Today) ? ['acc', 'aud'] : ['seq'];
+    var activeCatalog = getActiveCatalog();
+
+    if (dm.anchorDate !== state.baseDate) {
+      var nextSlots = {};
+      activeKeys.forEach(function(key) {
+        var old = dm.slots[key];
+        if (old && old.missionDate && old.missionDate >= state.baseDate && !old.stageCleared) {
+          nextSlots[key] = old;
+        } else {
+          nextSlots[key] = buildSlot(key, state.baseDate);
+        }
+      });
+      dm.slots = nextSlots;
+      dm.anchorDate = state.baseDate;
+      changed = true;
     } else {
-      missions.forEach(function(c) {
-        var done = state.progress[c.id] || 0;
-        var dt = sc.itemDates[c.id] || {};
-        html += '<div class="mission-item">' +
-          '<div class="mission-top"><span class="tag ' + c.subj + '">' + SUBJ_META[c.subj].name + ' · ' + c.cls + '</span><span style="font-size:12px;color:var(--text-3)">预计 ' + fmtShort(dt.start) + ' ~ ' + fmtShort(dt.end) + '</span></div>' +
-          '<div class="mission-name">' + c.name + '</div>' +
-          '<div class="mission-meta">进度：<strong>' + done + ' / ' + c.lessons + ' 节</strong> · 剩余约 ' + getCourseRemHours(c).toFixed(1) + 'h</div>' +
-          '<div class="mission-actions">' +
-            '<button class="btn-sm primary" onclick="stepLesson(\'' + c.id + '\', 1)">+1 节打卡</button>' +
-            '<button class="btn-sm success" onclick="finishChapter(\'' + c.id + '\')">✔ 完成本章</button>' +
-            '<button class="btn-sm" onclick="switchView(\'calendar\')">🍅 番茄钟</button>' +
-          '</div></div>';
+      Object.keys(dm.slots).forEach(function(k) {
+        if (activeKeys.indexOf(k) === -1) {
+          delete dm.slots[k];
+          changed = true;
+        }
+      });
+      activeKeys.forEach(function(key) {
+        var slot = dm.slots[key];
+        if (!slot) {
+          dm.slots[key] = buildSlot(key, state.baseDate);
+          changed = true;
+          return;
+        }
+        if (slot.courseId) {
+          var exists = activeCatalog.some(function(c) { return c.id === slot.courseId; });
+          if (!exists) {
+            dm.slots[key] = buildSlot(key, slot.missionDate || state.baseDate);
+            changed = true;
+            return;
+          }
+          var curDone = state.progress[slot.courseId] || 0;
+          if (curDone < (slot.startDone || 0)) {
+            slot.startDone = curDone;
+            changed = true;
+          }
+        }
       });
     }
-    document.getElementById('missionGrid').innerHTML = html;
+
+    if (changed) {
+      saveState(false, true);
+    }
+    return activeKeys;
+  }
+
+  function refreshUnstartedSlotsForDate(ds) {
+    if (!state.dailyMission || !state.dailyMission.slots) return;
+    Object.keys(state.dailyMission.slots).forEach(function(key) {
+      var slot = state.dailyMission.slots[key];
+      if (!slot || slot.stageCleared || slot.missionDate !== ds) return;
+      var curDone = slot.courseId ? (state.progress[slot.courseId] || 0) : 0;
+      if (slot.restDay || curDone <= (slot.startDone || 0)) {
+        state.dailyMission.slots[key] = buildSlot(key, ds);
+      }
+    });
+  }
+
+  function renderMissions(sc) {
+    var activeKeys = ensureDailyMission();
+    document.getElementById('missionDateLabel').textContent = '基准日 ' + state.baseDate + ' · 今日可用 ' + getDailyTotalHours(state.baseDate) + 'h（两科进度可独立推进）';
+    var items = getActiveCatalog();
+    var allCatalogDone = items.every(function(c) { return (state.progress[c.id] || 0) >= c.lessons; });
+    var slots = activeKeys.map(function(k) { return state.dailyMission.slots[k]; }).filter(Boolean);
+    var s1 = getStage1State();
+
+    var bannerEl = document.getElementById('missionBanner');
+    var gridEl = document.getElementById('missionGrid');
+
+    if (allCatalogDone && slots.every(function(s) { return s.stageCleared; })) {
+      bannerEl.innerHTML = '';
+      gridEl.innerHTML = '<div style="color:#10b981;font-weight:700;padding:12px;">🎉 恭喜！全部课程已 100% 打卡完成，全力冲刺真题模考！</div>';
+      return;
+    }
+
+    var allDone = slots.length > 0 && slots.every(function(s) { return getSlotStatus(s).done; });
+    if (allDone) {
+      var bufferDays = diffDays(sc.finishDate, state.examDate);
+      bannerEl.innerHTML =
+        '<div class="mission-done-banner">' +
+          '<div>' +
+            '<div class="mission-done-title">🎉 今日聚焦任务已全部清零，放心收工休息吧！</div>' +
+            '<div class="mission-done-sub">动态预计结课 ' + sc.finishDate + ' · 考前富裕 ' + bufferDays + ' 天 · 若精力充沛，可在下方单科卡片单独点击「拉取下一天内容」</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      bannerEl.innerHTML = '';
+    }
+
+    var html = '';
+    slots.forEach(function(slot) {
+      var key = slot.slotKey;
+      var subjLabel = (key === 'acc' || key === 'aud') ? SUBJ_META[key].name : '当前阶段';
+
+      if (slot.stageCleared) {
+        var canEnterNextStage = (key === 'acc' || key === 'aud') && !s1.accRem && !s1.audRem && !allCatalogDone;
+        html += '<div class="mission-item completed">' +
+          '<div class="mission-top"><span class="tag ' + (SUBJ_META[key] ? key : 'law') + '">' + subjLabel + ' · 阶段1</span><span class="mission-day-badge done">✅ 已通关</span></div>' +
+          '<div class="mission-name">🎉 阶段1「' + subjLabel + '」已全部学完！</div>' +
+          '<div class="mission-meta">' + (canEnterNextStage ? '会计与审计阶段1均已完成，可随时开启后续科目。' : '本阶段该科目任务已全部清零，继续保持！') + '</div>' +
+          (canEnterNextStage ? '<div class="mission-actions"><button class="btn-sm primary" onclick="enterNextStageMission()">🚀 开启下一阶段任务</button></div>' : '') +
+        '</div>';
+        return;
+      }
+
+      var course = CATALOG.find(function(x) { return x.id === slot.courseId; });
+      if (!course) return;
+      var dt = sc.itemDates[course.id] || {};
+      var aheadDays = diffDays(state.baseDate, slot.missionDate);
+      var dateText = '📅 ' + fmtShort(slot.missionDate) + (aheadDays > 0 ? (' · 超前+' + aheadDays + '天') : '');
+
+      if (slot.restDay) {
+        html += '<div class="mission-item rest-day">' +
+          '<div class="mission-top"><span class="tag ' + course.subj + '">' + SUBJ_META[course.subj].name + ' · 休整日</span><span class="mission-day-badge ' + (aheadDays > 0 ? 'ahead' : '') + '">' + dateText + '</span></div>' +
+          '<div class="mission-name">🌿 ' + fmtShort(slot.missionDate) + ' 排期为休整日 (0h)</div>' +
+          '<div class="mission-meta">待学下一节：' + course.name + '</div>' +
+          '<div class="mission-actions">' +
+            '<button class="btn-sm primary" onclick="advanceSlotNextDay(\'' + key + '\', false)">⏭ 跳过休整日 · 拉取下一天</button>' +
+          '</div>' +
+        '</div>';
+        return;
+      }
+
+      var st = getSlotStatus(slot);
+      var quotaPct = Math.min(100, Math.round(st.completedCount / st.targetAdd * 100));
+      var remH = getCourseRemHours(course).toFixed(1);
+
+      if (st.done) {
+        var extraTag = st.extraCount > 0 ? (' · 🔥超额+' + st.extraCount + '节') : '';
+        html += '<div class="mission-item completed">' +
+          '<div class="mission-top">' +
+            '<span class="tag ' + course.subj + '">' + SUBJ_META[course.subj].name + ' · ' + course.cls + '</span>' +
+            '<span class="mission-day-badge done">✅ ' + fmtShort(slot.missionDate) + ' 已达标' + extraTag + '</span>' +
+          '</div>' +
+          '<div class="mission-name">' + course.name + '</div>' +
+          '<div class="mission-progress-bar"><div class="mission-progress-fill done" style="width:100%"></div></div>' +
+          '<div class="mission-meta">今日定量：<strong>' + st.completedCount + ' / ' + st.targetAdd + ' 节</strong>（已完成） · 本章总进度 ' + st.curDone + ' / ' + course.lessons + ' 节 · 剩余 ' + remH + 'h</div>' +
+          '<div class="mission-actions">' +
+            '<button class="btn-sm primary" onclick="advanceSlotNextDay(\'' + key + '\', false)">⏭ 此节已学 · 拉取下一天内容</button>' +
+            '<button class="btn-sm ghost" onclick="undoSlotToday(\'' + key + '\')">↺ 撤销今日打卡</button>' +
+          '</div>' +
+        '</div>';
+      } else {
+        html += '<div class="mission-item">' +
+          '<div class="mission-top">' +
+            '<span class="tag ' + course.subj + '">' + SUBJ_META[course.subj].name + ' · ' + course.cls + '</span>' +
+            '<span class="mission-day-badge ' + (aheadDays > 0 ? 'ahead' : '') + '">' + dateText + ' · 预计 ' + fmtShort(dt.end) + ' 结章</span>' +
+          '</div>' +
+          '<div class="mission-name">' + course.name + '</div>' +
+          '<div class="mission-progress-bar"><div class="mission-progress-fill" style="width:' + quotaPct + '%"></div></div>' +
+          '<div class="mission-meta">今日定量：<strong>' + st.completedCount + ' / ' + st.targetAdd + ' 节</strong> · 本章总进度 ' + st.curDone + ' / ' + course.lessons + ' 节 · 剩余约 ' + remH + 'h</div>' +
+          '<div class="mission-actions">' +
+            '<button class="btn-sm primary" onclick="stepSlotLesson(\'' + key + '\')">+1 节打卡</button>' +
+            '<button class="btn-sm success" onclick="completeSlotToday(\'' + key + '\')">✔ 完成今日任务</button>' +
+            '<button class="btn-sm" onclick="switchView(\'calendar\')">🍅 番茄钟</button>' +
+            '<button class="btn-sm ghost" onclick="advanceSlotNextDay(\'' + key + '\', true)">⏭ 此节已学 · 换下一天</button>' +
+          '</div>' +
+        '</div>';
+      }
+    });
+
+    gridEl.innerHTML = html;
   }
 
   function renderRings(sc) {
@@ -1346,9 +1649,123 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   window.delayOneDay = function() {
     var next = fmtDate(addDays(parseDate(state.baseDate), 1));
     state.baseDate = next;
+    if (state.dailyMission && state.dailyMission.slots) {
+      Object.keys(state.dailyMission.slots).forEach(function(key) {
+        var slot = state.dailyMission.slots[key];
+        if (slot && !getSlotStatus(slot).done && (!slot.missionDate || slot.missionDate < next)) {
+          state.dailyMission.slots[key] = buildSlot(key, next);
+        }
+      });
+      state.dailyMission.anchorDate = next;
+    }
     saveState();
     renderAll();
     showToast('已将基准日顺延至 ' + next + '，全盘排期已更新');
+  };
+
+  window.stepSlotLesson = function(slotKey) {
+    var slot = state.dailyMission && state.dailyMission.slots && state.dailyMission.slots[slotKey];
+    if (!slot || !slot.courseId) return;
+    var c = CATALOG.find(function(x) { return x.id === slot.courseId; });
+    if (!c) return;
+    var cur = state.progress[c.id] || 0;
+    var nv = Math.min(c.lessons, cur + 1);
+    if (nv > cur) {
+      state.progress[c.id] = nv;
+      var todayStr = fmtDate(new Date());
+      var addH = getCourseEffectiveHours(c) / c.lessons;
+      state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+    }
+    var st = getSlotStatus(slot);
+    saveState();
+    renderAll();
+    if (st.done) {
+      showToast('🎉 ' + SUBJ_META[c.subj].name + '今日定量已达标，放心收工！');
+    }
+  };
+
+  window.completeSlotToday = function(slotKey) {
+    var slot = state.dailyMission && state.dailyMission.slots && state.dailyMission.slots[slotKey];
+    if (!slot || !slot.courseId) return;
+    var c = CATALOG.find(function(x) { return x.id === slot.courseId; });
+    if (!c) return;
+    var targetProg = Math.min(c.lessons, (slot.startDone || 0) + Number(slot.targetAdd || 1));
+    var cur = state.progress[c.id] || 0;
+    var added = Math.max(0, targetProg - cur);
+    if (added > 0) {
+      state.progress[c.id] = targetProg;
+      var todayStr = fmtDate(new Date());
+      var addH = (getCourseEffectiveHours(c) / c.lessons) * added;
+      state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+    }
+    saveState();
+    renderAll();
+    showToast('✅ 已完成 ' + SUBJ_META[c.subj].name + ' 今日定量任务！');
+  };
+
+  window.undoSlotToday = function(slotKey) {
+    var slot = state.dailyMission && state.dailyMission.slots && state.dailyMission.slots[slotKey];
+    if (!slot || !slot.courseId) return;
+    var c = CATALOG.find(function(x) { return x.id === slot.courseId; });
+    if (!c) return;
+    var cur = state.progress[c.id] || 0;
+    var reverted = Math.max(0, cur - (slot.startDone || 0));
+    if (reverted > 0) {
+      state.progress[c.id] = slot.startDone || 0;
+      var todayStr = fmtDate(new Date());
+      var subH = (getCourseEffectiveHours(c) / c.lessons) * reverted;
+      state.logs[todayStr] = Math.max(0, Number(((state.logs[todayStr] || 0) - subH).toFixed(2)));
+    }
+    saveState();
+    renderAll();
+    showToast('↺ 已撤销 ' + SUBJ_META[c.subj].name + ' 今日打卡');
+  };
+
+  window.advanceSlotNextDay = function(slotKey, markLearnedFirst) {
+    if (!state.dailyMission || !state.dailyMission.slots) return;
+    var slot = state.dailyMission.slots[slotKey];
+    if (!slot) return;
+
+    if (markLearnedFirst && !slot.restDay && !slot.stageCleared && slot.courseId) {
+      var c = CATALOG.find(function(x) { return x.id === slot.courseId; });
+      if (c) {
+        var targetProg = Math.min(c.lessons, (slot.startDone || 0) + Number(slot.targetAdd || 1));
+        var cur = state.progress[c.id] || 0;
+        var added = Math.max(0, targetProg - cur);
+        if (added > 0) {
+          state.progress[c.id] = targetProg;
+          var todayStr = fmtDate(new Date());
+          var addH = (getCourseEffectiveHours(c) / c.lessons) * added;
+          state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+        }
+      }
+    }
+
+    var curDate = slot.missionDate || state.baseDate;
+    var nextDate = fmtDate(addDays(parseDate(curDate), 1));
+    var newSlot = buildSlot(slotKey, nextDate);
+    state.dailyMission.slots[slotKey] = newSlot;
+    saveState();
+    renderAll();
+
+    if (newSlot.stageCleared) {
+      showToast('🎉 该阶段本科目已全部通关！');
+    } else if (newSlot.restDay) {
+      showToast('🌿 已切换至 ' + fmtShort(nextDate) + '（休整日 0h），可继续点下一天');
+    } else {
+      var nc = CATALOG.find(function(x) { return x.id === newSlot.courseId; });
+      var sName = nc ? SUBJ_META[nc.subj].name : '';
+      showToast('⏭ 已推进至 ' + fmtShort(nextDate) + '：' + sName + ' ' + newSlot.targetAdd + ' 节');
+    }
+  };
+
+  window.enterNextStageMission = function() {
+    if (!state.dailyMission) state.dailyMission = { anchorDate: state.baseDate, slots: {} };
+    state.dailyMission.anchorDate = state.baseDate;
+    state.dailyMission.slots = { seq: buildSlot('seq', state.baseDate) };
+    saveState();
+    renderAll();
+    showToast('🚀 已开启下一阶段动态任务');
   };
 
   window.stepLesson = function(id, delta) {
@@ -1369,7 +1786,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   window.finishChapter = function(id) {
     var c = CATALOG.find(function(x) { return x.id === id; });
     if (!c) return;
+    var cur = state.progress[id] || 0;
+    var added = Math.max(0, c.lessons - cur);
     state.progress[id] = c.lessons;
+    if (added > 0) {
+      var todayStr = fmtDate(new Date());
+      var addH = (getCourseEffectiveHours(c) / c.lessons) * added;
+      state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+    }
     saveState();
     renderAll();
     showToast('已完成：' + c.name);
@@ -1378,7 +1802,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   window.toggleChapter = function(id, checked) {
     var c = CATALOG.find(function(x) { return x.id === id; });
     if (!c) return;
-    state.progress[id] = checked ? c.lessons : 0;
+    var cur = state.progress[id] || 0;
+    var nextVal = checked ? c.lessons : 0;
+    state.progress[id] = nextVal;
+    if (checked && nextVal > cur) {
+      var todayStr = fmtDate(new Date());
+      var addH = (getCourseEffectiveHours(c) / c.lessons) * (nextVal - cur);
+      state.logs[todayStr] = Number(((state.logs[todayStr] || 0) + addH).toFixed(2));
+    }
     saveState();
     renderAll();
   };
@@ -1410,6 +1841,16 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 
   window.updateParam = function(k, v) {
     state.params[k] = (typeof v === 'boolean') ? v : Number(v);
+    if (state.dailyMission && state.dailyMission.slots) {
+      var seenDates = {};
+      Object.keys(state.dailyMission.slots).forEach(function(key) {
+        var slot = state.dailyMission.slots[key];
+        if (slot && slot.missionDate && !seenDates[slot.missionDate]) {
+          seenDates[slot.missionDate] = true;
+          refreshUnstartedSlotsForDate(slot.missionDate);
+        }
+      });
+    }
     saveState();
     renderAll();
   };
@@ -1438,6 +1879,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     if (val === null) delete state.overrides[selectedModalDate];
     else if (val === 'boost') state.overrides[selectedModalDate] = getDailyTotalHours(selectedModalDate) + 2;
     else state.overrides[selectedModalDate] = Number(val);
+    refreshUnstartedSlotsForDate(selectedModalDate);
     saveState();
     closeDayModal();
     renderAll();

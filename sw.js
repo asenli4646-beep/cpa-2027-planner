@@ -1,4 +1,4 @@
-var CACHE_NAME = 'cpa-2027-pro-v1';
+var CACHE_NAME = 'cpa-2027-pro-v2';
 var APP_SHELL = [
   './',
   './index.html',
