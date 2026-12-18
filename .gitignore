@@ -9,6 +9,10 @@ cpa_2027_plan.json
 cpa_2027_backup*.json
 *.bak
 
+# Large local PDF / ZIP study materials (never commit)
+*.pdf
+*.zip
+
 # OS & editor files
 .DS_Store
 Thumbs.db

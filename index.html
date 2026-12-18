@@ -391,6 +391,75 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
   padding: 22px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px;
 }
+.modal.wide { max-width: 920px; height: 88vh; max-height: 820px; padding: 16px; }
+
+/* Study Centers (Lecture Notes & Quiz) */
+.mission-jump-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.jump-pill {
+  padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(79, 70, 229, 0.25);
+}
+.jump-pill:hover { background: var(--primary); color: #fff; }
+
+.note-sec-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+}
+.note-sec-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; cursor: pointer; }
+.note-pts { display: flex; flex-direction: column; gap: 7px; padding-left: 2px; }
+.note-pt {
+  font-size: 13px; color: var(--text-2); line-height: 1.6; padding: 6px 10px;
+  background: var(--surface-2); border-radius: 8px; border-left: 3px solid var(--primary);
+}
+.note-pt.hd { font-weight: 700; color: var(--text); border-left-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+
+.pdf-list { display: flex; flex-direction: column; gap: 8px; }
+.pdf-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.pdf-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; word-break: break-all; }
+.badge-soft {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+}
+.badge-soft.ok { background: rgba(16, 185, 129, 0.14); color: #059669; border-color: rgba(16, 185, 129, 0.35); }
+[data-theme="dark"] .badge-soft.ok { color: #34d399; }
+
+.quiz-kpi-bar { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.quiz-kpi-bar strong { color: var(--text); }
+.q-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+}
+.q-stem { font-size: 15px; font-weight: 600; line-height: 1.7; white-space: pre-wrap; }
+.q-opts { display: flex; flex-direction: column; gap: 9px; }
+.q-opt {
+  text-align: left; padding: 11px 14px; border-radius: 11px; font-size: 13.5px; line-height: 1.5;
+  background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text);
+  transition: all 0.15s;
+}
+.q-opt:hover:not(:disabled) { border-color: var(--primary); }
+.q-opt.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+.q-opt.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.14); color: #047857; font-weight: 700; }
+.q-opt.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+[data-theme="dark"] .q-opt.correct { color: #34d399; }
+[data-theme="dark"] .q-opt.wrong { color: #f87171; }
+.q-exp {
+  padding: 13px 15px; border-radius: 12px; background: var(--surface-2);
+  border: 1px solid var(--border); font-size: 13px; line-height: 1.65; white-space: pre-wrap;
+}
+.q-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; margin-top: 10px; }
+.q-dot {
+  height: 32px; border-radius: 8px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+}
+.q-dot.cur { border: 2px solid var(--primary); color: var(--primary); }
+.q-dot.ok { background: rgba(16, 185, 129, 0.18); border-color: #10b981; color: #059669; }
+.q-dot.err { background: rgba(239, 68, 68, 0.16); border-color: #ef4444; color: #dc2626; }
+[data-theme="dark"] .q-dot.ok { color: #34d399; }
+[data-theme="dark"] .q-dot.err { color: #f87171; }
+.pdf-frame { width: 100%; flex: 1; border: 1px solid var(--border); border-radius: 10px; background: #1e293b; }
 
 /* Responsive */
 @media (max-width: 900px) {
@@ -412,13 +481,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     align-items: center; justify-content: space-between; z-index: 50;
   }
   .mobile-tabbar {
-    display: grid; grid-template-columns: repeat(4, 1fr);
+    display: grid; grid-template-columns: repeat(6, 1fr);
     position: fixed; bottom: 0; left: 0; right: 0;
     height: calc(62px + env(safe-area-inset-bottom, 0px));
     padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     background: var(--surface); border-top: 1px solid var(--border); z-index: 50;
   }
-  .m-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: var(--text-3); gap: 2px; }
+  .m-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 10px; color: var(--text-3); gap: 1px; }
   .m-tab.active { color: var(--primary); font-weight: 700; }
   .toast {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -455,6 +524,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
   <nav class="nav-list">
     <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">📊 备考驾驶舱</button>
     <button class="nav-btn" data-view="courses" onclick="switchView('courses')">📚 课程与章节排期</button>
+    <button class="nav-btn" data-view="notes" onclick="switchView('notes')">📖 讲义中心</button>
+    <button class="nav-btn" data-view="quiz" onclick="switchView('quiz')">✍️ 刷题中心</button>
     <button class="nav-btn" data-view="calendar" onclick="switchView('calendar')">📅 动态日历 & 番茄钟</button>
     <button class="nav-btn" data-view="settings" onclick="switchView('settings')">⚙️ 策略沙盘 & 云同步</button>
   </nav>
@@ -720,14 +791,125 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     </div>
   </section>
 
+  <!-- VIEW 5: LECTURE NOTES CENTER -->
+  <section id="view-notes" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>讲义中心（结构化考点 + 原版 PDF 直读）</div>
+          <div class="card-sub">自动关联今日任务章节，笔记直接同步课程表与 GitHub Gist</div>
+        </div>
+        <button class="btn-sm primary" id="mountFolderBtn" onclick="mountLocalPdfFolder()">📂 关联本地讲义文件夹</button>
+      </div>
+      <div class="mission-jump-bar" id="notesMissionBar"></div>
+      <div class="filter-bar" style="margin-top:12px;" id="notesSubjBar">
+        <button class="chip active" data-ns="acc" onclick="setNotesSubj('acc')">会计</button>
+        <button class="chip" data-ns="aud" onclick="setNotesSubj('aud')">审计</button>
+        <button class="chip" data-ns="law" onclick="setNotesSubj('law')">经济法</button>
+        <button class="chip" data-ns="tax" onclick="setNotesSubj('tax')">税法</button>
+        <select id="notesChapterSelect" onchange="setNotesChapter(this.value)" style="flex:1;min-width:190px;"></select>
+        <input type="text" id="notesSearchInput" placeholder="🔍 搜索讲义考点 / 文件名..." oninput="renderNotesView()" style="min-width:170px;">
+      </div>
+      <div class="filter-bar" style="margin-top:10px;" id="notesTypeBar">
+        <button class="chip active" data-nt="all" onclick="setNotesType('all')">全部类型</button>
+        <button class="chip" data-nt="考点纯享" onclick="setNotesType('考点纯享')">考点纯享</button>
+        <button class="chip" data-nt="随课讲义" onclick="setNotesType('随课讲义')">随课讲义</button>
+        <button class="chip" data-nt="教材变化" onclick="setNotesType('教材变化')">教材变化</button>
+        <button class="chip" data-nt="口诀" onclick="setNotesType('口诀')">口诀总结</button>
+        <button class="chip" data-nt="专题" onclick="setNotesType('专题')">专题/指南</button>
+      </div>
+    </div>
+
+    <div class="card" id="notesPersonalBox" style="display:none;">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div class="card-title" style="font-size:14px;"><span class="card-title-bar"></span>本章个人笔记：<span id="notesPersonalTitle">--</span></div>
+        <button class="btn-sm primary" id="notesGoQuizBtn" onclick="openQuizForCourse(notesState.courseId)">✍️ 刷本章题</button>
+      </div>
+      <textarea id="notesPersonalInput" rows="3" style="width:100%;" placeholder="记录本章易错点、口诀或网课时间戳（自动同步至课程排期表与 Gist）..." oninput="saveNoteFromCenter(this.value)"></textarea>
+    </div>
+
+    <div id="notesSectionsList" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>配套原版 PDF 讲义索引</div>
+          <div class="card-sub" id="notesPdfStatusSub">关联电脑本地「讲义」文件夹后，可直接在页内打开对应 PDF 原件</div>
+        </div>
+      </div>
+      <div class="pdf-list" id="notesPdfList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 6: QUIZ CENTER -->
+  <section id="view-quiz" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>刷题中心（真题 / 习题纯享 / 制胜好题 · 错题自动收录）</div>
+          <div class="card-sub">刷题记录、错题本与收藏夹自动保存并随 Gist 同步到手机/电脑</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="resetCurrentChapterQuiz()">↺ 重置当前集作答</button>
+          <button class="btn-sm" onclick="exportCustomQuiz()">📤 导出题库</button>
+          <button class="btn-sm primary" onclick="openImportQuizModal()">📥 导入自定义题库</button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="quizModeBar">
+        <button class="chip active" data-qm="mission" onclick="setQuizMode('mission')">🎯 今日任务题</button>
+        <button class="chip" data-qm="chapter" onclick="setQuizMode('chapter')">📚 按章刷题</button>
+        <button class="chip" data-qm="wrong" onclick="setQuizMode('wrong')">❌ 错题本 (<span id="wrongCountBadge">0</span>)</button>
+        <button class="chip" data-qm="fav" onclick="setQuizMode('fav')">⭐ 收藏夹 (<span id="favCountBadge">0</span>)</button>
+      </div>
+
+      <div class="filter-bar" style="margin-top:10px;" id="quizFilterBar">
+        <button class="chip active" data-qs="acc" onclick="setQuizSubj('acc')">会计</button>
+        <button class="chip" data-qs="aud" onclick="setQuizSubj('aud')">审计</button>
+        <button class="chip" data-qs="law" onclick="setQuizSubj('law')">经济法</button>
+        <button class="chip" data-qs="tax" onclick="setQuizSubj('tax')">税法</button>
+        <select id="quizChapterSelect" onchange="setQuizChapter(this.value)" style="flex:1;min-width:190px;"></select>
+      </div>
+
+      <div class="filter-bar" style="margin-top:10px;" id="quizTypeBar">
+        <button class="chip active" data-qt="all" onclick="setQuizType('all')">全部题型</button>
+        <button class="chip" data-qt="single" onclick="setQuizType('single')">单选题</button>
+        <button class="chip" data-qt="multi" onclick="setQuizType('multi')">多选题</button>
+        <button class="chip" data-qt="judge" onclick="setQuizType('judge')">判断题</button>
+        <button class="chip" data-qt="case" onclick="setQuizType('case')">主观/综合题</button>
+        <select id="quizStatusSelect" onchange="setQuizStatusFilter(this.value)">
+          <option value="all">全部状态</option>
+          <option value="todo">仅看未做</option>
+          <option value="done">仅看已做</option>
+        </select>
+      </div>
+
+      <div class="quiz-kpi-bar" style="margin-top:12px;" id="quizKpiBar"></div>
+    </div>
+
+    <div id="quizRunnerArea"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title"><span class="card-title-bar"></span>配套习题 / 制胜好题 / 真题卷 PDF 入口</div>
+          <div class="card-sub">若部分主观大题排版较复杂，可直接点击页内打开原版 PDF 对照作答</div>
+        </div>
+      </div>
+      <div class="pdf-list" id="quizPdfList"></div>
+    </div>
+  </section>
+
 </main>
 
 <!-- Mobile Bottom Tabbar -->
 <nav class="mobile-tabbar">
   <button class="m-tab active" data-view="dashboard" onclick="switchView('dashboard')"><span>📊</span>驾驶舱</button>
   <button class="m-tab" data-view="courses" onclick="switchView('courses')"><span>📚</span>课程</button>
+  <button class="m-tab" data-view="notes" onclick="switchView('notes')"><span>📖</span>讲义</button>
+  <button class="m-tab" data-view="quiz" onclick="switchView('quiz')"><span>✍️</span>刷题</button>
   <button class="m-tab" data-view="calendar" onclick="switchView('calendar')"><span>📅</span>日历</button>
-  <button class="m-tab" data-view="settings" onclick="switchView('settings')"><span>⚙️</span>同步/沙盘</button>
+  <button class="m-tab" data-view="settings" onclick="switchView('settings')"><span>⚙️</span>设置</button>
 </nav>
 
 <!-- Calendar Day Modal -->
@@ -759,6 +941,39 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn-outline" onclick="closeResetModal()">取消</button>
       <button class="btn-sm danger" style="padding:9px 16px;" onclick="confirmResetAll()">确认重置</button>
+    </div>
+  </div>
+</div>
+
+<!-- In-Page PDF Viewer Modal -->
+<div class="modal-mask" id="pdfModal">
+  <div class="modal wide">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="pdfModalTitle">PDF 阅读器</div>
+        <div class="pdf-meta" id="pdfModalPath">--</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm" onclick="copyCurrentPdfPath()">📋 复制本地路径</button>
+        <button class="btn-sm primary" onclick="mountLocalPdfFolder(true)">📂 关联讲义目录</button>
+        <label class="btn-sm" style="cursor:pointer;">📎 选此PDF文件<input type="file" id="manualPdfPicker" accept=".pdf" style="display:none;" onchange="openManualPdfFile(this.files[0])"></label>
+        <button class="btn-sm danger" onclick="closePdfModal()">✕ 关闭</button>
+      </div>
+    </div>
+    <div id="pdfViewerStatus" style="font-size:12px;color:var(--text-2);"></div>
+    <iframe id="pdfFrame" class="pdf-frame" style="display:none;" title="PDF Reader"></iframe>
+  </div>
+</div>
+
+<!-- Custom Quiz Import Modal -->
+<div class="modal-mask" id="importQuizModal">
+  <div class="modal" style="max-width:540px;">
+    <div style="font-size:16px;font-weight:700;">导入自定义 JSON 题库</div>
+    <div style="font-size:12px;color:var(--text-2);">格式示例：<code>[{"courseId":"acc_b_6","subj":"acc","type":"single","stem":"题干...","options":["A.选项1","B.选项2"],"answer":"A","explanation":"解析..."}]</code></div>
+    <textarea id="customQuizInput" rows="7" style="width:100%;" placeholder="粘贴 JSON 题目数组..."></textarea>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn-outline" onclick="closeImportQuizModal()">取消</button>
+      <button class="btn-primary" onclick="confirmImportQuiz()">确认导入</button>
     </div>
   </div>
 </div>
@@ -914,6 +1129,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     overrides: {},
     logs: {},
     dailyMission: { anchorDate: '', slots: {} },
+    quiz: { answers: {}, wrong: {}, fav: {}, custom: [] },
     sync: { token: '', gistId: '', lastSync: '', dirty: false }
   };
 
@@ -956,6 +1172,14 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
             slots: Object.assign({}, parsed.dailyMission.slots || {})
           }
         : { anchorDate: '', slots: {} },
+      quiz: (parsed.quiz && typeof parsed.quiz === 'object')
+        ? {
+            answers: Object.assign({}, parsed.quiz.answers || {}),
+            wrong: Object.assign({}, parsed.quiz.wrong || {}),
+            fav: Object.assign({}, parsed.quiz.fav || {}),
+            custom: Array.isArray(parsed.quiz.custom) ? parsed.quiz.custom : []
+          }
+        : { answers: {}, wrong: {}, fav: {}, custom: [] },
       sync: Object.assign({}, base.sync, syncOverride || parsed.sync || {})
     });
   }
@@ -1193,6 +1417,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     renderCourses(sc);
     renderCalendar();
     syncSettingsUI();
+    var activeView = document.querySelector('.view.active');
+    if (activeView && activeView.id === 'view-notes' && typeof window.renderNotesView === 'function') window.renderNotesView();
+    if (activeView && activeView.id === 'view-quiz' && typeof window.renderQuizView === 'function') window.renderQuizView();
   }
 
   function getStage1State() {
@@ -1453,6 +1680,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
           '<div class="mission-meta">今日定量：<strong>' + st.completedCount + ' / ' + st.targetAdd + ' 节</strong>（已完成） · 本章总进度 ' + st.curDone + ' / ' + course.lessons + ' 节 · 剩余 ' + remH + 'h</div>' +
           '<div class="mission-actions">' +
             '<button class="btn-sm primary" onclick="advanceSlotNextDay(\'' + key + '\', false)">⏭ 此节已学 · 拉取下一天内容</button>' +
+            '<button class="btn-sm" onclick="openNotesForCourse(\'' + course.id + '\')">📖 看讲义</button>' +
+            '<button class="btn-sm" onclick="openQuizForCourse(\'' + course.id + '\')">✍️ 刷本章题</button>' +
             '<button class="btn-sm ghost" onclick="undoSlotToday(\'' + key + '\')">↺ 撤销今日打卡</button>' +
           '</div>' +
         '</div>';
@@ -1468,6 +1697,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
           '<div class="mission-actions">' +
             '<button class="btn-sm primary" onclick="stepSlotLesson(\'' + key + '\')">+1 节打卡</button>' +
             '<button class="btn-sm success" onclick="completeSlotToday(\'' + key + '\')">✔ 完成今日任务</button>' +
+            '<button class="btn-sm" onclick="openNotesForCourse(\'' + course.id + '\')">📖 看讲义</button>' +
+            '<button class="btn-sm" onclick="openQuizForCourse(\'' + course.id + '\')">✍️ 刷本章题</button>' +
             '<button class="btn-sm" onclick="switchView(\'calendar\')">🍅 番茄钟</button>' +
             '<button class="btn-sm ghost" onclick="advanceSlotNextDay(\'' + key + '\', true)">⏭ 此节已学 · 换下一天</button>' +
           '</div>' +
@@ -1565,6 +1796,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
       var dateStr = isDone ? '✅ 已完成' : (fmtShort(dt.start) + ' ~ ' + fmtShort(dt.end));
       var star = state.stars[c.id] ? '⭐' : '☆';
       var note = (state.notes[c.id] || '').replace(/"/g, '&quot;');
+      var cm = studyManifest && studyManifest.courses && studyManifest.courses[c.id];
+      var nLabel = cm && (cm.notes || cm.notePdfs) ? ('📖 讲义(' + (cm.notePdfs || 0) + ')') : '📖 看讲义';
+      var qLabel = cm && cm.quiz ? ('✍️ 刷题(' + cm.quiz + ')') : '✍️ 刷本章题';
       html += '<div class="ch-row ' + (isDone ? 'done' : '') + '">' +
         '<div class="ch-main">' +
           '<div class="ch-left">' +
@@ -1576,6 +1810,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
           '</div>' +
           '<div class="ch-dates">' + dateStr + '</div>' +
           '<div class="ch-ctrl">' +
+            '<button class="btn-sm" onclick="openNotesForCourse(\'' + c.id + '\')">' + nLabel + '</button>' +
+            '<button class="btn-sm" onclick="openQuizForCourse(\'' + c.id + '\')">' + qLabel + '</button>' +
             '<button class="step-btn" onclick="stepLesson(\'' + c.id + '\', -1)">−</button>' +
             '<span class="ch-count">' + doneN + '/' + c.lessons + '</span>' +
             '<button class="step-btn" onclick="stepLesson(\'' + c.id + '\', 1)">+</button>' +
@@ -1637,6 +1873,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     document.querySelectorAll('.nav-btn, .m-tab').forEach(function(b) {
       b.classList.toggle('active', b.getAttribute('data-view') === v);
     });
+    if (v === 'notes') renderNotesView();
+    if (v === 'quiz') renderQuizView();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -2287,8 +2525,802 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); }
     });
   }
 
+  // ========================================================================
+  // STUDY CENTERS: LECTURE NOTES & QUIZ BANK (Lazy-Loaded + Local PDF Mount)
+  // ========================================================================
+  var studyManifest = null;
+  var notesCache = {};
+  var quizCache = {};
+  var notesState = { subj: 'acc', courseId: 'all', docType: 'all' };
+  var quizState = { mode: 'mission', subj: 'acc', courseId: 'all', qtype: 'all', status: 'all', idx: 0, multiSel: {}, showExp: {} };
+  var localPdfDirHandle = null;
+  var currentPdfItem = null;
+  var currentPdfBlobUrl = null;
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function loadStudyManifest() {
+    if (studyManifest) return Promise.resolve(studyManifest);
+    return fetch('./data/manifest_study.json').then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d) {
+      studyManifest = d;
+      if (scheduleCache) renderCourses(scheduleCache);
+      return d;
+    }).catch(function() { return null; });
+  }
+
+  function loadNotesSubject(subj) {
+    if (notesCache[subj]) return Promise.resolve(notesCache[subj]);
+    return fetch('./data/notes_' + subj + '.json').then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d) {
+      notesCache[subj] = d;
+      return d;
+    });
+  }
+
+  function loadQuizSubject(subj) {
+    if (quizCache[subj]) return Promise.resolve(quizCache[subj]);
+    return fetch('./data/quiz_' + subj + '.json').then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d) {
+      quizCache[subj] = d;
+      return d;
+    });
+  }
+
+  function getActiveMissionCourses() {
+    ensureDailyMission();
+    var res = [];
+    var slots = (state.dailyMission && state.dailyMission.slots) || {};
+    Object.keys(slots).forEach(function(k) {
+      var s = slots[k];
+      if (s && s.courseId) {
+        var c = CATALOG.find(function(x) { return x.id === s.courseId; });
+        if (c) res.push(c);
+      }
+    });
+    return res;
+  }
+
+  function populateChapterSelect(selectEl, subj, curVal) {
+    if (!selectEl) return;
+    var items = CATALOG.filter(function(c) { return c.subj === subj; });
+    var html = '<option value="all">全部章节（含专题/真题）</option>';
+    items.forEach(function(c) {
+      html += '<option value="' + c.id + '">阶段' + c.stage + ' · ' + escHtml(c.name) + '</option>';
+    });
+    html += '<option value="' + subj + '_extra">🏆 真题夺分 / 教材变化专题</option>';
+    selectEl.innerHTML = html;
+    if (curVal && selectEl.querySelector('option[value="' + curVal + '"]')) {
+      selectEl.value = curVal;
+    } else {
+      selectEl.value = 'all';
+    }
+  }
+
+  // IndexedDB persistence for FileSystemDirectoryHandle
+  function openPdfDb() {
+    return new Promise(function(resolve, reject) {
+      if (!window.indexedDB) { reject(new Error('no idb')); return; }
+      var req = indexedDB.open('cpa_pdf_fs_db', 1);
+      req.onupgradeneeded = function() {
+        var db = req.result;
+        if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+      };
+      req.onsuccess = function() { resolve(req.result); };
+      req.onerror = function() { reject(req.error); };
+    });
+  }
+  function saveDirHandle(h) {
+    return openPdfDb().then(function(db) {
+      return new Promise(function(res, rej) {
+        var tx = db.transaction('handles', 'readwrite');
+        tx.objectStore('handles').put(h, 'rootDir');
+        tx.oncomplete = function() { res(); };
+        tx.onerror = function() { rej(tx.error); };
+      });
+    }).catch(function() {});
+  }
+  function loadDirHandle() {
+    return openPdfDb().then(function(db) {
+      return new Promise(function(res) {
+        var tx = db.transaction('handles', 'readonly');
+        var req = tx.objectStore('handles').get('rootDir');
+        req.onsuccess = function() { res(req.result || null); };
+        req.onerror = function() { res(null); };
+      });
+    }).catch(function() { return null; });
+  }
+
+  function updateMountUI() {
+    var btn = document.getElementById('mountFolderBtn');
+    if (!btn) return;
+    if (localPdfDirHandle) {
+      btn.textContent = '✅ 已关联：' + (localPdfDirHandle.name || '讲义目录');
+      btn.classList.remove('primary');
+    } else {
+      btn.textContent = '📂 关联本地讲义文件夹';
+      btn.classList.add('primary');
+    }
+  }
+
+  window.mountLocalPdfFolder = function(reopenCurrent) {
+    if (!window.showDirectoryPicker) {
+      showToast('当前浏览器不支持文件夹挂载，可点击「📎 选此PDF文件」打开');
+      return;
+    }
+    window.showDirectoryPicker({ mode: 'read' }).then(function(handle) {
+      localPdfDirHandle = handle;
+      saveDirHandle(handle);
+      updateMountUI();
+      showToast('已成功关联本地讲义目录：' + handle.name);
+      if (reopenCurrent && currentPdfItem) {
+        openPdfFromHandle(currentPdfItem);
+      }
+    }).catch(function(err) {
+      if (err && err.name !== 'AbortError') showToast('未能关联文件夹：' + err.message);
+    });
+  };
+
+  function resolveRelFileFromDir(dirHandle, relPath) {
+    var parts = relPath.split('/').filter(Boolean);
+    var idx = 0;
+    function step(curHandle) {
+      if (idx === parts.length - 1) {
+        return curHandle.getFileHandle(parts[idx]).then(function(fh) { return fh.getFile(); });
+      }
+      return curHandle.getDirectoryHandle(parts[idx]).then(function(dh) {
+        idx++;
+        return step(dh);
+      });
+    }
+    return step(dirHandle).catch(function() {
+      // Fallback: if user mounted a subfolder directly, try skipping first segment
+      if (parts.length > 1) {
+        idx = 1;
+        return step(dirHandle);
+      }
+      throw new Error('not found');
+    });
+  }
+
+  function openPdfFromHandle(pdfObj) {
+    var statusEl = document.getElementById('pdfViewerStatus');
+    var frame = document.getElementById('pdfFrame');
+    if (!localPdfDirHandle) {
+      frame.style.display = 'none';
+      statusEl.innerHTML = '请点击上方 <strong>「📂 关联讲义目录」</strong> 选择桌面上的 <code>讲义</code> 文件夹（只需授权一次，之后全站 PDF 一键页内打开）；手机端可使用上方「📎 选此PDF文件」或复制路径查阅。';
+      return Promise.resolve();
+    }
+    return localPdfDirHandle.queryPermission({ mode: 'read' }).then(function(perm) {
+      if (perm !== 'granted') return localPdfDirHandle.requestPermission({ mode: 'read' });
+      return perm;
+    }).then(function(perm) {
+      if (perm !== 'granted') throw new Error('未授予目录读取权限');
+      return resolveRelFileFromDir(localPdfDirHandle, pdfObj.relPath);
+    }).then(function(file) {
+      if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+      currentPdfBlobUrl = URL.createObjectURL(file);
+      frame.src = currentPdfBlobUrl;
+      frame.style.display = 'block';
+      statusEl.textContent = '✅ 已加载本地原版 PDF（' + (file.size / 1024).toFixed(0) + ' KB）';
+    }).catch(function() {
+      frame.style.display = 'none';
+      statusEl.innerHTML = '未在已关联目录中找到该文件，请确认关联的是总目录 <code>C:\\Users\\asen.li\\Desktop\\讲义</code>，或点击「📎 选此PDF文件」直接打开。';
+    });
+  }
+
+  window.openPdfById = function(bucket, subj, pdfId) {
+    var store = bucket === 'note' ? notesCache[subj] : quizCache[subj];
+    if (!store || !store.pdfs) return;
+    var pdfObj = store.pdfs.find(function(p) { return p.id === pdfId; });
+    if (!pdfObj) return;
+    currentPdfItem = pdfObj;
+    document.getElementById('pdfModalTitle').textContent = '[' + pdfObj.docType + '] ' + pdfObj.title;
+    document.getElementById('pdfModalPath').textContent = 'C:\\Users\\asen.li\\Desktop\\讲义\\' + pdfObj.relPath.replace(/\//g, '\\');
+    document.getElementById('pdfModal').classList.add('show');
+    openPdfFromHandle(pdfObj);
+  };
+
+  window.openManualPdfFile = function(file) {
+    if (!file) return;
+    if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+    currentPdfBlobUrl = URL.createObjectURL(file);
+    var frame = document.getElementById('pdfFrame');
+    frame.src = currentPdfBlobUrl;
+    frame.style.display = 'block';
+    document.getElementById('pdfViewerStatus').textContent = '✅ 已打开本地文件：' + file.name;
+  };
+
+  window.copyPdfPath = function(relPath) {
+    var full = 'C:\\Users\\asen.li\\Desktop\\讲义\\' + relPath.replace(/\//g, '\\');
+    copyText(full).then(function() { showToast('已复制本地 PDF 路径'); });
+  };
+
+  window.copyCurrentPdfPath = function() {
+    if (!currentPdfItem) return;
+    copyPdfPath(currentPdfItem.relPath);
+  };
+
+  window.closePdfModal = function() {
+    document.getElementById('pdfModal').classList.remove('show');
+    var frame = document.getElementById('pdfFrame');
+    frame.src = 'about:blank';
+    if (currentPdfBlobUrl) {
+      URL.revokeObjectURL(currentPdfBlobUrl);
+      currentPdfBlobUrl = null;
+    }
+  };
+
+  // ---------------- Lecture Center ----------------
+  window.openNotesForCourse = function(courseId) {
+    var c = CATALOG.find(function(x) { return x.id === courseId; });
+    if (c) {
+      notesState.subj = c.subj;
+      notesState.courseId = c.id;
+      notesState.docType = 'all';
+    }
+    switchView('notes');
+  };
+
+  window.setNotesSubj = function(s) {
+    notesState.subj = s;
+    notesState.courseId = 'all';
+    renderNotesView();
+  };
+  window.setNotesChapter = function(cid) {
+    notesState.courseId = cid || 'all';
+    renderNotesView();
+  };
+  window.setNotesType = function(t) {
+    notesState.docType = t || 'all';
+    renderNotesView();
+  };
+  window.saveNoteFromCenter = function(val) {
+    if (!notesState.courseId || notesState.courseId === 'all' || notesState.courseId.endsWith('_extra')) return;
+    saveNote(notesState.courseId, val);
+    if (scheduleCache) renderCourses(scheduleCache);
+  };
+
+  function renderNotesMissionBar() {
+    var bar = document.getElementById('notesMissionBar');
+    if (!bar) return;
+    var mc = getActiveMissionCourses();
+    if (!mc.length) { bar.innerHTML = ''; return; }
+    var html = '<span style="font-size:12px;font-weight:700;color:var(--text-2);">🎯 今日任务直达：</span>';
+    mc.forEach(function(c) {
+      html += '<button class="jump-pill" onclick="openNotesForCourse(\'' + c.id + '\')">' + SUBJ_META[c.subj].name + ' · ' + escHtml(c.name) + '</button>';
+    });
+    bar.innerHTML = html;
+  }
+
+  window.renderNotesView = function() {
+    updateMountUI();
+    renderNotesMissionBar();
+    document.querySelectorAll('#notesSubjBar .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-ns') === notesState.subj);
+    });
+    document.querySelectorAll('#notesTypeBar .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-nt') === notesState.docType);
+    });
+    populateChapterSelect(document.getElementById('notesChapterSelect'), notesState.subj, notesState.courseId);
+
+    // Personal note box synced with state.notes[courseId]
+    var pBox = document.getElementById('notesPersonalBox');
+    var cObj = CATALOG.find(function(x) { return x.id === notesState.courseId; });
+    if (cObj) {
+      pBox.style.display = 'block';
+      document.getElementById('notesPersonalTitle').textContent = SUBJ_META[cObj.subj].name + ' · ' + cObj.name;
+      var ta = document.getElementById('notesPersonalInput');
+      if (ta.value !== (state.notes[cObj.id] || '')) ta.value = state.notes[cObj.id] || '';
+    } else {
+      pBox.style.display = 'none';
+    }
+
+    var secContainer = document.getElementById('notesSectionsList');
+    var pdfContainer = document.getElementById('notesPdfList');
+    if (!notesCache[notesState.subj]) {
+      secContainer.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);">正在加载 ' + SUBJ_META[notesState.subj].name + ' 讲义数据...</div>';
+      pdfContainer.innerHTML = '';
+      loadNotesSubject(notesState.subj).then(function() {
+        renderNotesView();
+      }).catch(function(err) {
+        secContainer.innerHTML = '<div class="card" style="color:var(--danger);">加载讲义失败：' + escHtml(err.message) + '</div>';
+      });
+      return;
+    }
+
+    var data = notesCache[notesState.subj];
+    var kw = (document.getElementById('notesSearchInput').value || '').trim().toLowerCase();
+
+    function matchesNotesType(itemType) {
+      if (notesState.docType === 'all') return true;
+      if (notesState.docType === '专题') return ['专题', '备考指南', '真题讲义'].indexOf(itemType) !== -1;
+      return itemType === notesState.docType;
+    }
+
+    var secs = (data.sections || []).filter(function(s) {
+      if (notesState.courseId !== 'all' && s.courseId !== notesState.courseId) return false;
+      if (!matchesNotesType(s.docType)) return false;
+      if (kw) {
+        var hay = (s.title + ' ' + s.points.join(' ')).toLowerCase();
+        if (hay.indexOf(kw) === -1) return false;
+      }
+      return true;
+    });
+
+    if (!secs.length) {
+      secContainer.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);">当前筛选下暂无提取的结构化讲义要点，可查看下方原版 PDF 或切换筛选条件。</div>';
+    } else {
+      var sHtml = '';
+      secs.slice(0, 40).forEach(function(s, idx) {
+        var ptsHtml = s.points.map(function(p) {
+          var isHd = /^(第[一二三四五六七八九十\d]+[章节篇]|[一二三四五六七八九十]+、|【)/.test(p);
+          return '<div class="note-pt ' + (isHd ? 'hd' : '') + '">' + escHtml(p) + '</div>';
+        }).join('');
+        var chObj = CATALOG.find(function(x) { return x.id === s.courseId; });
+        var chBadge = chObj ? chObj.name : '真题/专题汇总';
+        sHtml += '<div class="note-sec-card">' +
+          '<div class="note-sec-head" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === \'none\' ? \'flex\' : \'none\'">' +
+            '<div>' +
+              '<div style="font-size:15px;font-weight:700;">' + escHtml(s.title) + '</div>' +
+              '<div style="font-size:12px;color:var(--text-3);margin-top:3px;">' + escHtml(chBadge) + ' · ' + escHtml(s.teacher) + ' · ' + s.pages + ' 页 · 点击展开/收起 (' + s.points.length + '条)</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;align-items:center;" onclick="event.stopPropagation()">' +
+              '<span class="badge-soft ok">' + escHtml(s.docType) + '</span>' +
+              (chObj ? '<button class="btn-sm" onclick="openQuizForCourse(\'' + chObj.id + '\')">✍️ 刷本章题</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="note-pts" style="display:' + (idx < 3 || notesState.courseId !== 'all' ? 'flex' : 'none') + ';">' + ptsHtml + '</div>' +
+        '</div>';
+      });
+      if (secs.length > 40) {
+        sHtml += '<div class="card" style="text-align:center;color:var(--text-3);">已显示前 40 份讲义要点，请选择具体章节或搜索关键词精确定位。</div>';
+      }
+      secContainer.innerHTML = sHtml;
+    }
+
+    var pdfs = (data.pdfs || []).filter(function(p) {
+      if (notesState.courseId !== 'all' && p.courseId !== notesState.courseId) return false;
+      if (!matchesNotesType(p.docType)) return false;
+      if (kw && (p.title + ' ' + p.relPath).toLowerCase().indexOf(kw) === -1) return false;
+      return true;
+    });
+
+    if (!pdfs.length) {
+      pdfContainer.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:12px;">当前筛选下暂无 PDF 文档</div>';
+    } else {
+      pdfContainer.innerHTML = pdfs.map(function(p) {
+        var stBadge = p.extracted
+          ? '<span class="badge-soft ok">已提取 ' + p.noteCount + ' 条要点</span>'
+          : '<span class="badge-soft">原版 PDF 直读</span>';
+        return '<div class="pdf-row">' +
+          '<div style="min-width:200px;flex:1;">' +
+            '<div style="font-size:13px;font-weight:700;">[' + escHtml(p.docType) + '] ' + escHtml(p.title) + '</div>' +
+            '<div class="pdf-meta">' + escHtml(p.teacher) + ' · ' + p.pages + ' 页 · ' + escHtml(p.relPath) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+            stBadge +
+            '<button class="btn-sm primary" onclick="openPdfById(\'note\',\'' + p.subj + '\',\'' + p.id + '\')">📄 页内打开</button>' +
+            '<button class="btn-sm" onclick="copyPdfPath(\'' + p.relPath.replace(/'/g, "\\'") + '\')">📋 复制路径</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  };
+
+  // ---------------- Quiz Center ----------------
+  window.openQuizForCourse = function(courseId) {
+    var c = CATALOG.find(function(x) { return x.id === courseId; });
+    if (c) {
+      quizState.mode = 'chapter';
+      quizState.subj = c.subj;
+      quizState.courseId = c.id;
+      quizState.qtype = 'all';
+      quizState.status = 'all';
+      quizState.idx = 0;
+    }
+    switchView('quiz');
+  };
+
+  window.setQuizMode = function(m) {
+    quizState.mode = m;
+    quizState.idx = 0;
+    renderQuizView();
+  };
+  window.setQuizSubj = function(s) {
+    quizState.subj = s;
+    quizState.courseId = 'all';
+    quizState.idx = 0;
+    renderQuizView();
+  };
+  window.setQuizChapter = function(cid) {
+    quizState.courseId = cid || 'all';
+    quizState.idx = 0;
+    renderQuizView();
+  };
+  window.setQuizType = function(t) {
+    quizState.qtype = t || 'all';
+    quizState.idx = 0;
+    renderQuizView();
+  };
+  window.setQuizStatusFilter = function(st) {
+    quizState.status = st || 'all';
+    quizState.idx = 0;
+    renderQuizView();
+  };
+
+  function getAllLoadedQuestions() {
+    var all = [];
+    ['acc', 'aud', 'law', 'tax'].forEach(function(s) {
+      if (quizCache[s] && Array.isArray(quizCache[s].questions)) {
+        all = all.concat(quizCache[s].questions);
+      }
+    });
+    if (state.quiz && Array.isArray(state.quiz.custom)) {
+      all = all.concat(state.quiz.custom);
+    }
+    return all;
+  }
+
+  function getFilteredQuestions() {
+    var all = getAllLoadedQuestions();
+    var missionIds = getActiveMissionCourses().map(function(c) { return c.id; });
+    return all.filter(function(q) {
+      if (quizState.mode === 'mission') {
+        if (missionIds.indexOf(q.courseId) === -1) return false;
+      } else if (quizState.mode === 'chapter') {
+        if (q.subj !== quizState.subj) return false;
+        if (quizState.courseId !== 'all' && q.courseId !== quizState.courseId) return false;
+      } else if (quizState.mode === 'wrong') {
+        if (!state.quiz.wrong[q.id]) return false;
+      } else if (quizState.mode === 'fav') {
+        if (!state.quiz.fav[q.id]) return false;
+      }
+      if (quizState.qtype !== 'all' && q.type !== quizState.qtype) return false;
+      var ans = state.quiz.answers[q.id];
+      if (quizState.status === 'todo' && ans) return false;
+      if (quizState.status === 'done' && !ans) return false;
+      return true;
+    });
+  }
+
+  window.answerSingleOrJudge = function(qId, choice) {
+    var q = getAllLoadedQuestions().find(function(x) { return x.id === qId; });
+    if (!q) return;
+    var ok = choice === q.answer;
+    var wasWrong = !!state.quiz.wrong[qId];
+    state.quiz.answers[qId] = { val: choice, ok: ok, at: Date.now() };
+    if (!ok) {
+      state.quiz.wrong[qId] = true;
+    } else if (wasWrong) {
+      delete state.quiz.wrong[qId];
+      showToast('✅ 回答正确！已自动移出错题本');
+    }
+    saveState();
+    renderQuizView();
+  };
+
+  window.toggleMultiChoice = function(qId, letter) {
+    if (!quizState.multiSel[qId]) quizState.multiSel[qId] = {};
+    quizState.multiSel[qId][letter] = !quizState.multiSel[qId][letter];
+    renderQuizView();
+  };
+
+  window.submitMultiChoice = function(qId) {
+    var q = getAllLoadedQuestions().find(function(x) { return x.id === qId; });
+    if (!q) return;
+    var sel = quizState.multiSel[qId] || {};
+    var chosen = Object.keys(sel).filter(function(k) { return sel[k]; }).sort().join('');
+    if (!chosen) { showToast('请先选择至少一个选项'); return; }
+    var ok = chosen === q.answer;
+    var wasWrong = !!state.quiz.wrong[qId];
+    state.quiz.answers[qId] = { val: chosen, ok: ok, at: Date.now() };
+    if (!ok) {
+      state.quiz.wrong[qId] = true;
+    } else if (wasWrong) {
+      delete state.quiz.wrong[qId];
+      showToast('✅ 回答正确！已自动移出错题本');
+    }
+    saveState();
+    renderQuizView();
+  };
+
+  window.toggleCaseExp = function(qId) {
+    quizState.showExp[qId] = !quizState.showExp[qId];
+    renderQuizView();
+  };
+
+  window.markCaseSelf = function(qId, ok) {
+    state.quiz.answers[qId] = { val: ok ? '已掌握' : '待巩固', ok: !!ok, at: Date.now() };
+    if (!ok) state.quiz.wrong[qId] = true;
+    else delete state.quiz.wrong[qId];
+    saveState();
+    renderQuizView();
+  };
+
+  window.toggleQuizFav = function(qId) {
+    if (state.quiz.fav[qId]) delete state.quiz.fav[qId];
+    else state.quiz.fav[qId] = true;
+    saveState();
+    renderQuizView();
+  };
+
+  window.removeQuizWrong = function(qId) {
+    delete state.quiz.wrong[qId];
+    saveState();
+    renderQuizView();
+    showToast('已移出错题本');
+  };
+
+  window.jumpQuizIdx = function(i) {
+    quizState.idx = i;
+    renderQuizView();
+  };
+
+  window.resetCurrentChapterQuiz = function() {
+    var list = getFilteredQuestions();
+    if (!list.length) { showToast('当前没有可重置的题目'); return; }
+    list.forEach(function(q) {
+      delete state.quiz.answers[q.id];
+      delete quizState.multiSel[q.id];
+      delete quizState.showExp[q.id];
+    });
+    quizState.idx = 0;
+    saveState();
+    renderQuizView();
+    showToast('已重置当前题集 ' + list.length + ' 题作答记录');
+  };
+
+  window.exportCustomQuiz = function() {
+    var list = getFilteredQuestions();
+    downloadFile('cpa_2027_quiz_export.json', JSON.stringify(list, null, 2), 'application/json');
+  };
+  window.openImportQuizModal = function() {
+    document.getElementById('importQuizModal').classList.add('show');
+  };
+  window.closeImportQuizModal = function() {
+    document.getElementById('importQuizModal').classList.remove('show');
+  };
+  window.confirmImportQuiz = function() {
+    var txt = document.getElementById('customQuizInput').value.trim();
+    if (!txt) { showToast('请先粘贴 JSON 题库'); return; }
+    try {
+      var arr = JSON.parse(txt);
+      if (!Array.isArray(arr) || !arr.length) throw new Error('need array');
+      var added = 0;
+      arr.forEach(function(item, i) {
+        if (!item || !item.stem) return;
+        state.quiz.custom.push({
+          id: item.id || ('q_custom_' + Date.now() + '_' + i),
+          courseId: item.courseId || (quizState.courseId !== 'all' ? quizState.courseId : 'acc_b_6'),
+          subj: item.subj || quizState.subj || 'acc',
+          type: item.type || 'single',
+          stem: String(item.stem),
+          options: Array.isArray(item.options) ? item.options : [],
+          answer: String(item.answer || '主观解析'),
+          explanation: String(item.explanation || '自定义导入题目'),
+          source: '自定义导入',
+          docType: '自定义'
+        });
+        added++;
+      });
+      document.getElementById('customQuizInput').value = '';
+      closeImportQuizModal();
+      saveState();
+      renderQuizView();
+      showToast('已成功导入 ' + added + ' 道自定义题目');
+    } catch (e) {
+      showToast('JSON 格式有误，请检查是否为题目数组');
+    }
+  };
+
+  window.renderQuizView = function() {
+    var wrongCnt = Object.keys(state.quiz.wrong || {}).length;
+    var favCnt = Object.keys(state.quiz.fav || {}).length;
+    document.getElementById('wrongCountBadge').textContent = wrongCnt;
+    document.getElementById('favCountBadge').textContent = favCnt;
+
+    document.querySelectorAll('#quizModeBar .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-qm') === quizState.mode);
+    });
+    document.querySelectorAll('#quizFilterBar .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-qs') === quizState.subj);
+    });
+    document.querySelectorAll('#quizTypeBar .chip').forEach(function(b) {
+      b.classList.toggle('active', b.getAttribute('data-qt') === quizState.qtype);
+    });
+
+    var filterBar = document.getElementById('quizFilterBar');
+    filterBar.style.display = quizState.mode === 'chapter' ? 'flex' : 'none';
+    populateChapterSelect(document.getElementById('quizChapterSelect'), quizState.subj, quizState.courseId);
+
+    // Determine which subject JSONs must be loaded for current mode
+    var neededSubjs = [];
+    if (quizState.mode === 'chapter') {
+      neededSubjs = [quizState.subj];
+    } else if (quizState.mode === 'mission') {
+      getActiveMissionCourses().forEach(function(c) {
+        if (neededSubjs.indexOf(c.subj) === -1) neededSubjs.push(c.subj);
+      });
+      if (!neededSubjs.length) neededSubjs = ['acc'];
+    } else {
+      neededSubjs = ['acc', 'aud', 'law', 'tax'];
+    }
+
+    var missing = neededSubjs.filter(function(s) { return !quizCache[s]; });
+    var runner = document.getElementById('quizRunnerArea');
+    var pdfListEl = document.getElementById('quizPdfList');
+
+    if (missing.length) {
+      runner.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);">正在加载题库数据...</div>';
+      pdfListEl.innerHTML = '';
+      Promise.all(missing.map(loadQuizSubject)).then(function() {
+        renderQuizView();
+      }).catch(function(err) {
+        runner.innerHTML = '<div class="card" style="color:var(--danger);">加载题库失败：' + escHtml(err.message) + '</div>';
+      });
+      return;
+    }
+
+    var list = getFilteredQuestions();
+    var answeredCnt = 0, correctCnt = 0;
+    list.forEach(function(q) {
+      var a = state.quiz.answers[q.id];
+      if (a) { answeredCnt++; if (a.ok) correctCnt++; }
+    });
+    var accPct = answeredCnt > 0 ? Math.round(correctCnt / answeredCnt * 100) : 0;
+
+    document.getElementById('quizKpiBar').innerHTML =
+      '<span>当前题集：<strong>' + list.length + ' 题</strong></span>' +
+      '<span>已答：<strong>' + answeredCnt + ' 题</strong></span>' +
+      '<span>正确率：<strong>' + (answeredCnt ? accPct + '%' : '--') + '</strong></span>' +
+      '<span>错题本：<strong>' + wrongCnt + ' 道</strong></span>' +
+      '<span>收藏：<strong>' + favCnt + ' 道</strong></span>';
+
+    if (!list.length) {
+      runner.innerHTML = '<div class="card" style="text-align:center;color:var(--text-3);">' +
+        (quizState.mode === 'wrong' ? '🎉 太棒了！错题本暂无错题' :
+         quizState.mode === 'fav' ? '暂无收藏题目，刷题时点击右上角 ☆ 即可收藏' :
+         '当前筛选下暂无题目，可切换章节/题型或查看下方配套原版 PDF') +
+      '</div>';
+    } else {
+      if (quizState.idx >= list.length) quizState.idx = list.length - 1;
+      if (quizState.idx < 0) quizState.idx = 0;
+      var q = list[quizState.idx];
+      var ans = state.quiz.answers[q.id];
+      var isFav = !!state.quiz.fav[q.id];
+      var isWrong = !!state.quiz.wrong[q.id];
+      var typeLabels = { single: '单选题', multi: '多选题', judge: '判断题', case: '主观/综合题' };
+      var cObj = CATALOG.find(function(x) { return x.id === q.courseId; });
+      var chTitle = cObj ? cObj.name : '真题/专题';
+
+      var bodyHtml = '';
+      if (q.type === 'single' || q.type === 'judge') {
+        bodyHtml = '<div class="q-opts">' + q.options.map(function(opt) {
+          var key = q.type === 'judge' ? opt : opt.charAt(0);
+          var cls = 'q-opt';
+          if (ans) {
+            if (key === q.answer) cls += ' correct';
+            else if (key === ans.val && !ans.ok) cls += ' wrong';
+          }
+          return '<button class="' + cls + '" ' + (ans ? 'disabled' : '') + ' onclick="answerSingleOrJudge(\'' + q.id + '\',\'' + key + '\')">' + escHtml(opt) + '</button>';
+        }).join('') + '</div>';
+      } else if (q.type === 'multi') {
+        var selMap = quizState.multiSel[q.id] || {};
+        bodyHtml = '<div class="q-opts">' + q.options.map(function(opt) {
+          var key = opt.charAt(0);
+          var cls = 'q-opt';
+          if (ans) {
+            if (q.answer.indexOf(key) !== -1) cls += ' correct';
+            else if (ans.val.indexOf(key) !== -1) cls += ' wrong';
+          } else if (selMap[key]) {
+            cls += ' selected';
+          }
+          return '<button class="' + cls + '" ' + (ans ? 'disabled' : '') + ' onclick="toggleMultiChoice(\'' + q.id + '\',\'' + key + '\')">' + escHtml(opt) + '</button>';
+        }).join('') + '</div>' +
+        (!ans ? '<div><button class="btn-primary" onclick="submitMultiChoice(\'' + q.id + '\')">✔ 提交本题答案</button></div>' : '');
+      } else {
+        var openExp = !!(ans || quizState.showExp[q.id]);
+        bodyHtml = '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button class="btn-outline" onclick="toggleCaseExp(\'' + q.id + '\')">' + (openExp ? '🔼 收起参考解析' : '👁 查看参考答案与解析') + '</button>' +
+          '<button class="btn-sm success" onclick="markCaseSelf(\'' + q.id + '\', true)">✔ 已掌握</button>' +
+          '<button class="btn-sm danger" onclick="markCaseSelf(\'' + q.id + '\', false)">❌ 记入错题本</button>' +
+        '</div>';
+      }
+
+      var expVisible = (q.type === 'case') ? !!(ans || quizState.showExp[q.id]) : !!ans;
+      var expHtml = expVisible ? (
+        '<div class="q-exp">' +
+          (q.type !== 'case' ? '<div style="font-weight:700;margin-bottom:6px;color:' + (ans.ok ? '#10b981' : '#ef4444') + ';">' + (ans.ok ? '✅ 回答正确！' : '❌ 回答错误（你的选择：' + escHtml(ans.val) + '）') + ' · 正确答案：' + escHtml(q.answer) + '</div>' : '<div style="font-weight:700;margin-bottom:6px;color:var(--primary);">📖 参考答案与解析</div>') +
+          '<div>' + escHtml(q.explanation) + '</div>' +
+        '</div>'
+      ) : '';
+
+      // Compact answer sheet (show up to 60 items windowed around current index if very large)
+      var winStart = Math.max(0, quizState.idx - 24);
+      var winEnd = Math.min(list.length, winStart + 60);
+      var sheetHtml = '';
+      for (var si = winStart; si < winEnd; si++) {
+        var sq = list[si];
+        var sa = state.quiz.answers[sq.id];
+        var scCls = 'q-dot' + (si === quizState.idx ? ' cur' : '') + (sa ? (sa.ok ? ' ok' : ' err') : '');
+        sheetHtml += '<button class="' + scCls + '" onclick="jumpQuizIdx(' + si + ')">' + (si + 1) + '</button>';
+      }
+
+      runner.innerHTML =
+        '<div class="q-card">' +
+          '<div class="mission-top">' +
+            '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+              '<span style="font-weight:800;font-size:13px;">第 ' + (quizState.idx + 1) + ' / ' + list.length + ' 题</span>' +
+              '<span class="tag ' + q.subj + '">' + SUBJ_META[q.subj].name + ' · ' + (typeLabels[q.type] || q.type) + '</span>' +
+              '<span class="badge-soft">' + escHtml(chTitle) + '</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button class="btn-sm" onclick="toggleQuizFav(\'' + q.id + '\')">' + (isFav ? '⭐ 已收藏' : '☆ 收藏') + '</button>' +
+              (isWrong ? '<button class="btn-sm" onclick="removeQuizWrong(\'' + q.id + '\')">✔ 移出错题本</button>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="q-stem">' + escHtml(q.stem) + '</div>' +
+          bodyHtml +
+          expHtml +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--border);">' +
+            '<div style="font-size:11px;color:var(--text-3);">来源：' + escHtml(q.source) + '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button class="btn-outline" style="padding:7px 14px;" ' + (quizState.idx === 0 ? 'disabled' : '') + ' onclick="jumpQuizIdx(' + (quizState.idx - 1) + ')">◀ 上一题</button>' +
+              '<button class="btn-primary" style="padding:7px 14px;" ' + (quizState.idx >= list.length - 1 ? 'disabled' : '') + ' onclick="jumpQuizIdx(' + (quizState.idx + 1) + ')">下一题 ▶</button>' +
+            '</div>' +
+          '</div>' +
+          '<details><summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--text-2);">展开答题卡（' + (winStart + 1) + '–' + winEnd + ' / ' + list.length + '）</summary><div class="q-sheet">' + sheetHtml + '</div></details>' +
+        '</div>';
+    }
+
+    // Companion Quiz PDFs
+    var missionIds = getActiveMissionCourses().map(function(c) { return c.id; });
+    var allQuizPdfs = [];
+    neededSubjs.forEach(function(s) {
+      if (quizCache[s] && quizCache[s].pdfs) allQuizPdfs = allQuizPdfs.concat(quizCache[s].pdfs);
+    });
+    var filteredPdfs = allQuizPdfs.filter(function(p) {
+      if (quizState.mode === 'mission') return missionIds.indexOf(p.courseId) !== -1;
+      if (quizState.mode === 'chapter') return p.subj === quizState.subj && (quizState.courseId === 'all' || p.courseId === quizState.courseId);
+      return false;
+    });
+    if (!filteredPdfs.length) {
+      pdfListEl.innerHTML = '<div style="text-align:center;color:var(--text-3);padding:10px;">' + (quizState.mode === 'wrong' || quizState.mode === 'fav' ? '切换「🎯 今日任务题」或「📚 按章刷题」可查看对应章节习题 PDF' : '当前筛选下暂无配套习题 PDF') + '</div>';
+    } else {
+      pdfListEl.innerHTML = filteredPdfs.map(function(p) {
+        var stBadge = p.status === 'parsed'
+          ? '<span class="badge-soft ok">已解析 ' + p.extractedCount + ' 题</span>'
+          : '<span class="badge-soft">原版 PDF 直读</span>';
+        return '<div class="pdf-row">' +
+          '<div style="min-width:200px;flex:1;">' +
+            '<div style="font-size:13px;font-weight:700;">[' + escHtml(p.docType) + '] ' + escHtml(p.title) + '</div>' +
+            '<div class="pdf-meta">' + escHtml(p.teacher) + ' · ' + p.pages + ' 页 · ' + escHtml(p.relPath) + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+            stBadge +
+            '<button class="btn-sm primary" onclick="openPdfById(\'quiz\',\'' + p.subj + '\',\'' + p.id + '\')">📄 页内打开</button>' +
+            '<button class="btn-sm" onclick="copyPdfPath(\'' + p.relPath.replace(/'/g, "\\'") + '\')">📋 复制路径</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+  };
+
   // Init immediately
   renderAll();
+  loadStudyManifest();
+  loadDirHandle().then(function(h) {
+    if (h) { localPdfDirHandle = h; updateMountUI(); }
+  });
   if (state.sync && state.sync.token && state.sync.gistId) {
     lastAutoPullAt = Date.now();
     pullGist(true);

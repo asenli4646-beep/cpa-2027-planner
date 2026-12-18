@@ -1,8 +1,9 @@
-var CACHE_NAME = 'cpa-2027-pro-v2';
+var CACHE_NAME = 'cpa-2027-pro-v3';
 var APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
+  './data/manifest_study.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',

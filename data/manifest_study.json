@@ -1,0 +1,373 @@
+{
+  "subjects": {
+    "acc": {
+      "notePdfs": 94,
+      "noteSections": 60,
+      "quizPdfs": 39,
+      "parsedQuizPdfs": 39,
+      "pdfOnlyQuizPdfs": 0,
+      "questions": 1140,
+      "byType": {
+        "single": 431,
+        "case": 341,
+        "multi": 367,
+        "judge": 1
+      },
+      "notesSizeKB": 292.5,
+      "quizSizeKB": 1821.2
+    },
+    "aud": {
+      "notePdfs": 88,
+      "noteSections": 54,
+      "quizPdfs": 68,
+      "parsedQuizPdfs": 62,
+      "pdfOnlyQuizPdfs": 6,
+      "questions": 1511,
+      "byType": {
+        "multi": 778,
+        "case": 107,
+        "single": 626
+      },
+      "notesSizeKB": 269.6,
+      "quizSizeKB": 1731.8
+    },
+    "law": {
+      "notePdfs": 39,
+      "noteSections": 19,
+      "quizPdfs": 34,
+      "parsedQuizPdfs": 34,
+      "pdfOnlyQuizPdfs": 0,
+      "questions": 1123,
+      "byType": {
+        "single": 657,
+        "multi": 334,
+        "case": 132
+      },
+      "notesSizeKB": 96.7,
+      "quizSizeKB": 1422.8
+    },
+    "tax": {
+      "notePdfs": 40,
+      "noteSections": 25,
+      "quizPdfs": 38,
+      "parsedQuizPdfs": 38,
+      "pdfOnlyQuizPdfs": 0,
+      "questions": 1088,
+      "byType": {
+        "multi": 337,
+        "single": 596,
+        "case": 155
+      },
+      "notesSizeKB": 119.4,
+      "quizSizeKB": 1383.1
+    }
+  },
+  "courses": {
+    "acc_b_10": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 24,
+      "quizPdfs": 1
+    },
+    "acc_q_2": {
+      "notes": 194,
+      "notePdfs": 13,
+      "quiz": 266,
+      "quizPdfs": 8
+    },
+    "acc_b_13": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 38,
+      "quizPdfs": 1
+    },
+    "acc_b_14": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 30,
+      "quizPdfs": 1
+    },
+    "acc_e_15": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 16,
+      "quizPdfs": 1
+    },
+    "acc_b_17": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 32,
+      "quizPdfs": 1
+    },
+    "acc_b_19": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 34,
+      "quizPdfs": 1
+    },
+    "acc_q_1": {
+      "notes": 232,
+      "notePdfs": 20,
+      "quiz": 268,
+      "quizPdfs": 9
+    },
+    "acc_e_20": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 17,
+      "quizPdfs": 1
+    },
+    "acc_e_21": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 11,
+      "quizPdfs": 1
+    },
+    "acc_q_3": {
+      "notes": 212,
+      "notePdfs": 14,
+      "quiz": 239,
+      "quizPdfs": 9
+    },
+    "acc_e_24": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 22,
+      "quizPdfs": 1
+    },
+    "acc_e_25": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 21,
+      "quizPdfs": 1
+    },
+    "acc_b_26": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 13,
+      "quizPdfs": 1
+    },
+    "acc_b_27": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 61,
+      "quizPdfs": 1
+    },
+    "acc_b_6": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 48,
+      "quizPdfs": 1
+    },
+    "acc_extra": {
+      "notes": 231,
+      "notePdfs": 21,
+      "quiz": 0,
+      "quizPdfs": 0
+    },
+    "aud_b_9": {
+      "notes": 92,
+      "notePdfs": 9,
+      "quiz": 45,
+      "quizPdfs": 4
+    },
+    "aud_b_12": {
+      "notes": 58,
+      "notePdfs": 6,
+      "quiz": 37,
+      "quizPdfs": 3
+    },
+    "aud_b_14": {
+      "notes": 56,
+      "notePdfs": 5,
+      "quiz": 67,
+      "quizPdfs": 4
+    },
+    "aud_b_15": {
+      "notes": 56,
+      "notePdfs": 4,
+      "quiz": 63,
+      "quizPdfs": 3
+    },
+    "aud_b_17": {
+      "notes": 56,
+      "notePdfs": 4,
+      "quiz": 79,
+      "quizPdfs": 4
+    },
+    "aud_b_18": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 27,
+      "quizPdfs": 1
+    },
+    "aud_b_0": {
+      "notes": 79,
+      "notePdfs": 5,
+      "quiz": 62,
+      "quizPdfs": 2
+    },
+    "aud_b_20": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 30,
+      "quizPdfs": 2
+    },
+    "aud_b_22": {
+      "notes": 56,
+      "notePdfs": 4,
+      "quiz": 58,
+      "quizPdfs": 4
+    },
+    "aud_b_23": {
+      "notes": 56,
+      "notePdfs": 5,
+      "quiz": 26,
+      "quizPdfs": 3
+    },
+    "aud_b_4": {
+      "notes": 46,
+      "notePdfs": 3,
+      "quiz": 59,
+      "quizPdfs": 2
+    },
+    "aud_b_5": {
+      "notes": 30,
+      "notePdfs": 3,
+      "quiz": 84,
+      "quizPdfs": 2
+    },
+    "aud_b_6": {
+      "notes": 28,
+      "notePdfs": 3,
+      "quiz": 55,
+      "quizPdfs": 2
+    },
+    "aud_b_7": {
+      "notes": 28,
+      "notePdfs": 3,
+      "quiz": 55,
+      "quizPdfs": 2
+    },
+    "aud_b_8": {
+      "notes": 28,
+      "notePdfs": 3,
+      "quiz": 55,
+      "quizPdfs": 2
+    },
+    "aud_t_1": {
+      "notes": 18,
+      "notePdfs": 1,
+      "quiz": 0,
+      "quizPdfs": 0
+    },
+    "aud_s_1": {
+      "notes": 0,
+      "notePdfs": 3,
+      "quiz": 123,
+      "quizPdfs": 5
+    },
+    "aud_q_2": {
+      "notes": 288,
+      "notePdfs": 16,
+      "quiz": 317,
+      "quizPdfs": 16
+    },
+    "aud_q_1": {
+      "notes": 126,
+      "notePdfs": 7,
+      "quiz": 269,
+      "quizPdfs": 7
+    },
+    "law_b_10": {
+      "notes": 84,
+      "notePdfs": 6,
+      "quiz": 164,
+      "quizPdfs": 4
+    },
+    "law_b_1": {
+      "notes": 74,
+      "notePdfs": 6,
+      "quiz": 112,
+      "quizPdfs": 3
+    },
+    "law_b_3": {
+      "notes": 28,
+      "notePdfs": 3,
+      "quiz": 90,
+      "quizPdfs": 2
+    },
+    "law_b_4": {
+      "notes": 28,
+      "notePdfs": 5,
+      "quiz": 123,
+      "quizPdfs": 4
+    },
+    "law_b_5": {
+      "notes": 56,
+      "notePdfs": 4,
+      "quiz": 197,
+      "quizPdfs": 5
+    },
+    "law_b_7": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 113,
+      "quizPdfs": 5
+    },
+    "law_b_8": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 55,
+      "quizPdfs": 2
+    },
+    "law_b_9": {
+      "notes": 28,
+      "notePdfs": 2,
+      "quiz": 58,
+      "quizPdfs": 2
+    },
+    "law_s_1": {
+      "notes": 46,
+      "notePdfs": 5,
+      "quiz": 138,
+      "quizPdfs": 3
+    },
+    "law_q_1": {
+      "notes": 36,
+      "notePdfs": 2,
+      "quiz": 35,
+      "quizPdfs": 2
+    },
+    "law_q_2": {
+      "notes": 36,
+      "notePdfs": 2,
+      "quiz": 38,
+      "quizPdfs": 2
+    },
+    "tax_s_1": {
+      "notes": 239,
+      "notePdfs": 20,
+      "quiz": 475,
+      "quizPdfs": 17
+    },
+    "tax_q_3": {
+      "notes": 137,
+      "notePdfs": 9,
+      "quiz": 288,
+      "quizPdfs": 9
+    },
+    "tax_q_1": {
+      "notes": 46,
+      "notePdfs": 3,
+      "quiz": 138,
+      "quizPdfs": 5
+    },
+    "tax_q_2": {
+      "notes": 97,
+      "notePdfs": 8,
+      "quiz": 187,
+      "quizPdfs": 7
+    }
+  }
+}
